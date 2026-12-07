@@ -66,9 +66,9 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
     for shown, href in mismatches:
         findings.append(
             Finding(
-                "B12", "Link text differs from destination", Severity.HIGH,
-                detail=f'Shows "{shown}" but links to {href}.',
-                recommendation="Hidden destination — hallmark of credential phishing.",
+                "B12", "Le texte du lien diffère de sa destination", Severity.HIGH,
+                detail=f'Affiche "{shown}" mais pointe vers {href}.',
+                recommendation="Destination masquée — signature du vol d'identifiants.",
             )
         )
 
@@ -81,8 +81,8 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
         if _IPV4_RE.match(host) and not flagged_ip:
             findings.append(
                 Finding(
-                    "B14", "URL uses a raw IP address", Severity.MEDIUM, detail=url,
-                    recommendation="Legit services rarely link to bare IPs.",
+                    "B14", "URL utilisant une adresse IP brute", Severity.MEDIUM, detail=url,
+                    recommendation="Les services légitimes pointent rarement vers une IP brute.",
                 )
             )
             flagged_ip = True
@@ -90,8 +90,8 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
         if reg in cfg["shorteners"] and not flagged_short:
             findings.append(
                 Finding(
-                    "B13", "URL shortener hides destination", Severity.MEDIUM, detail=url,
-                    recommendation="Expand via a safe service before trusting.",
+                    "B13", "Un raccourcisseur d'URL masque la destination", Severity.MEDIUM, detail=url,
+                    recommendation="Déplier via un service sûr avant de lui faire confiance.",
                 )
             )
             flagged_short = True
@@ -100,8 +100,8 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
         if tld in cfg["risky"] and not flagged_tld:
             findings.append(
                 Finding(
-                    "B15", f"Risky TLD .{tld}", Severity.MEDIUM, detail=url,
-                    recommendation="Frequently abused TLD; scrutinise.",
+                    "B15", f"TLD à risque .{tld}", Severity.MEDIUM, detail=url,
+                    recommendation="TLD fréquemment abusé ; examiner attentivement.",
                 )
             )
             flagged_tld = True
@@ -110,8 +110,8 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
         if any(k in path_q for k in cfg["login"]) and not flagged_login:
             findings.append(
                 Finding(
-                    "B16", "Login/credential keyword in URL", Severity.LOW, detail=url,
-                    recommendation="Possible credential-harvest page.",
+                    "B16", "Mot-clé de connexion/identifiants dans l'URL", Severity.LOW, detail=url,
+                    recommendation="Page possible de collecte d'identifiants.",
                 )
             )
             flagged_login = True
@@ -122,9 +122,9 @@ def analyse(text: str, html: str) -> tuple[list[Finding], list[str]]:
         if soup.find("input", attrs={"type": "password"}) or soup.find("form"):
             findings.append(
                 Finding(
-                    "B17", "HTML contains a form / password field", Severity.MEDIUM,
-                    detail="Email body embeds a <form> or password <input>.",
-                    recommendation="Legit senders do not collect credentials inside email bodies.",
+                    "B17", "Le HTML contient un formulaire / champ mot de passe", Severity.MEDIUM,
+                    detail="Le corps de l'e-mail intègre un <form> ou un <input> mot de passe.",
+                    recommendation="Un expéditeur légitime ne collecte pas d'identifiants dans le corps d'un e-mail.",
                 )
             )
     return findings, urls

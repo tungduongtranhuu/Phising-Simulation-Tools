@@ -19,8 +19,7 @@ class Severity(str, Enum):
 
 @dataclass
 class Finding:
-    """A single detection. ``points`` adds to the email risk score; for DNS
-    findings ``points`` is the penalty subtracted from 100."""
+    """A single detection. ``points`` adds to the email risk score."""
 
     id: str
     title: str
@@ -42,53 +41,18 @@ class Finding:
 
 @dataclass
 class IOCs:
-    urls: list[str] = field(default_factory=list)
-    ips: list[str] = field(default_factory=list)
-    domains: list[str] = field(default_factory=list)
-    hashes: list[str] = field(default_factory=list)
+    urls: list[str] = field(default_factory=list) #mọi urls được tìm thấy trong email
+    ips: list[str] = field(default_factory=list) #IP source của email
+    domains: list[str] = field(default_factory=list) #domain của sender, domain của các urls được tìm thấy trong email
+    hashes: list[str] = field(default_factory=list) #SHA256 hashes của các file đính kèm trong email
 
+    #chuyển dataclass thành dict
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-
-
-@dataclass
-class DnsReport:
-    tool: str = "phishguard"
-    module: str = "dns"
-    timestamp: str = field(default_factory=_now)
-    domain: str = ""
-    score: int = 100
-    grade: str = "A"
-    findings: list[Finding] = field(default_factory=list)
-    records: dict[str, Any] = field(default_factory=dict)
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "tool": self.tool,
-            "module": self.module,
-            "timestamp": self.timestamp,
-            "domain": self.domain,
-            "score": self.score,
-            "grade": self.grade,
-            "findings": [f.to_dict() for f in self.findings],
-            "records": self.records,
-        }
-
-    def siem_line(self) -> dict[str, Any]:
-        """Compact event for Wazuh (no bulky raw records)."""
-        return {
-            "tool": self.tool,
-            "module": self.module,
-            "timestamp": self.timestamp,
-            "domain": self.domain,
-            "score": self.score,
-            "grade": self.grade,
-            "finding_count": len(self.findings),
-        }
 
 
 @dataclass

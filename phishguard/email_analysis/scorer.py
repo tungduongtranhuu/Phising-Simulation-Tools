@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..config import email_thresholds, email_weights
-from ..models import EmailReport, Finding
+from ..models import EmailReport, Finding, Severity
 
 
 def _weight_key(f: Finding) -> str | None:
@@ -30,7 +30,7 @@ def _weight_key(f: Finding) -> str | None:
         return "url_ip_or_shortener"
     if fid in ("B20", "B21", "B19"):
         return "dangerous_attachment"
-    if fid == "B22" and "auto-executing" in t:
+    if fid == "B22" and f.severity == Severity.HIGH:  # auto-run / suspicious-call macro
         return "office_macro_autorun"
     if fid == "VT":
         return "vt_detected"

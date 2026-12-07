@@ -1,4 +1,4 @@
-# Suspicious content keywords (FR + EN). Case-insensitive substring match.
+# Mots-clés de contenu suspect (FR + EN). Recherche de sous-chaîne insensible à la casse.
 pressure:
   - urgent
   - immediately

@@ -12,9 +12,9 @@ def analyse(subject: str, text: str, html: str) -> list[Finding]:
     findings: list[Finding] = []
 
     groups = (
-        ("B24", "Pressure / urgency language", "pressure", Severity.LOW),
-        ("B25", "Financial lure", "financial", Severity.LOW),
-        ("B26", "Generic greeting", "generic_greeting", Severity.INFO),
+        ("B24", "Langage de pression / d'urgence", "pressure", Severity.LOW),
+        ("B25", "Appât financier", "financial", Severity.LOW),
+        ("B26", "Formule de politesse générique", "generic_greeting", Severity.INFO),
     )
     for fid, title, key, sev in groups:
         hits = [kw for kw in cfg.get(key, []) if kw.lower() in blob]
@@ -22,8 +22,8 @@ def analyse(subject: str, text: str, html: str) -> list[Finding]:
             findings.append(
                 Finding(
                     fid, title, sev,
-                    detail="Matched: " + ", ".join(sorted(set(hits))[:8]),
-                    recommendation="Social-engineering indicator; weigh with technical findings.",
+                    detail="Correspondances : " + ", ".join(sorted(set(hits))[:8]),
+                    recommendation="Indicateur d'ingénierie sociale ; à pondérer avec les constats techniques.",
                 )
             )
     return findings

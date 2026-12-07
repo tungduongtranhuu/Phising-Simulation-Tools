@@ -88,3 +88,4 @@ def split_address(raw: str) -> tuple[str, str]:
     if "@" in raw:
         return "", raw.strip("<>").strip().lower()
     return raw.strip('"'), ""
+

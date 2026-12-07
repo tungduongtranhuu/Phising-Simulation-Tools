@@ -1,7 +1,7 @@
 <!--
-  Add this block to the Wazuh agent's ossec.conf on the host running PhishGuard
-  (inside the top-level <ossec_config> element). It tells the agent to read the
-  NDJSON alert file PhishGuard writes with `--siem`.
+  Ajouter ce bloc au ossec.conf de l'agent Wazuh sur l'hôte qui exécute PhishGuard
+  (dans l'élément racine <ossec_config>). Il indique à l'agent de lire le fichier
+  d'alertes NDJSON que PhishGuard écrit avec `--siem`.
 -->
 <localfile>
   <log_format>json</log_format>

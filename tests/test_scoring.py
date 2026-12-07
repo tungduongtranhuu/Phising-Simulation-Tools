@@ -1,6 +1,5 @@
-from phishguard.models import DnsReport, EmailReport, Finding, Severity
+from phishguard.models import EmailReport, Finding, Severity
 from phishguard.email_analysis import scorer as email_scorer
-from phishguard.dns_audit import scorer as dns_scorer
 from phishguard.email_analysis import sender
 
 
@@ -26,17 +25,6 @@ def test_email_keyword_cap():
     ]
     email_scorer.score(r)
     assert r.score <= 15  # keyword groups capped
-
-
-def test_dns_grade_from_penalties():
-    r = DnsReport(domain="x.com")
-    r.findings = [
-        Finding("A2", "No SPF record", Severity.HIGH),
-        Finding("A3", "No DMARC record", Severity.HIGH),
-    ]
-    dns_scorer.score(r)
-    assert r.score == 50  # 100 - 25 - 25
-    assert r.grade == "D"
 
 
 def test_lookalike_detection():

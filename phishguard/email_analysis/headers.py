@@ -47,9 +47,9 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
             sev = Severity.HIGH if verdict == "fail" and mech == "dmarc" else Severity.MEDIUM
             findings.append(
                 Finding(
-                    fid, f"{label} {verdict}", sev,
-                    detail=f"Authentication-Results reports {mech}={verdict}.",
-                    recommendation="Treat unauthenticated mail with suspicion; verify the sender.",
+                    fid, f"{label} non validé ({verdict})", sev,
+                    detail=f"Authentication-Results indique {mech}={verdict}.",
+                    recommendation="Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur.",
                 )
             )
 
@@ -65,17 +65,17 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
     if reply_addr and registered_domain(reply_addr) != from_dom:
         findings.append(
             Finding(
-                "B3", "Reply-To domain differs from From", Severity.MEDIUM,
-                detail=f"From={from_addr} but Reply-To={reply_addr}.",
-                recommendation="Replies would go elsewhere — common in BEC/phishing.",
+                "B3", "Le domaine Reply-To diffère du From", Severity.MEDIUM,
+                detail=f"From={from_addr} mais Reply-To={reply_addr}.",
+                recommendation="Les réponses partiraient ailleurs — classique dans les fraudes BEC/phishing.",
             )
         )
     if return_path and registered_domain(return_path) != from_dom:
         findings.append(
             Finding(
-                "B3", "Return-Path domain differs from From", Severity.LOW,
-                detail=f"From={from_addr} but Return-Path={return_path}.",
-                recommendation="Mismatch can indicate spoofing (note: legit ESPs also do this).",
+                "B3", "Le domaine Return-Path diffère du From", Severity.LOW,
+                detail=f"From={from_addr} mais Return-Path={return_path}.",
+                recommendation="Peut indiquer une usurpation (NB : les ESP légitimes le font aussi).",
             )
         )
 
@@ -90,9 +90,9 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
         if m and registered_domain(m.group(1)) != from_dom:
             findings.append(
                 Finding(
-                    "B6", "Message-ID domain mismatch", Severity.LOW,
-                    detail=f"Message-ID host {m.group(1)} != From domain {from_dom}.",
-                    recommendation="Minor signal; weigh with other findings.",
+                    "B6", "Domaine du Message-ID incohérent", Severity.LOW,
+                    detail=f"Hôte du Message-ID {m.group(1)} != domaine From {from_dom}.",
+                    recommendation="Signal faible ; à pondérer avec les autres constats.",
                 )
             )
     return findings, meta

@@ -31,9 +31,9 @@ def check_display_name(from_name: str, from_domain: str) -> list[Finding]:
             if from_domain not in domains:
                 return [
                     Finding(
-                        "B4", f"Display name impersonates '{brand}'", Severity.HIGH,
-                        detail=f'"{from_name}" <...@{from_domain}> — domain is not {brand}\'s.',
-                        recommendation="Classic brand-impersonation; verify via a known channel.",
+                        "B4", f"Le nom affiché usurpe '{brand}'", Severity.HIGH,
+                        detail=f'"{from_name}" <...@{from_domain}> — ce domaine n\'appartient pas à {brand}.',
+                        recommendation="Usurpation de marque classique ; vérifier par un canal connu.",
                     )
                 ]
     return []
@@ -49,8 +49,8 @@ def check_lookalike(domain: str) -> list[Finding]:
     if "xn--" in domain:
         findings.append(
             Finding(
-                "B10", "Punycode (IDN) domain", Severity.HIGH, detail=domain,
-                recommendation="Homoglyph attack risk; decode and compare to the real brand.",
+                "B10", "Domaine punycode (IDN)", Severity.HIGH, detail=domain,
+                recommendation="Risque d'attaque par homoglyphes ; décoder et comparer à la vraie marque.",
             )
         )
 
@@ -66,9 +66,9 @@ def check_lookalike(domain: str) -> list[Finding]:
             if 0 < dist <= max_dist:
                 findings.append(
                     Finding(
-                        "B9", f"Lookalike of {legit} (distance {dist})", Severity.HIGH,
-                        detail=f"{domain} is {dist} edits from {legit}.",
-                        recommendation="Likely typosquatting; block the domain.",
+                        "B9", f"Sosie de {legit} (distance {dist})", Severity.HIGH,
+                        detail=f"{domain} est à {dist} modification(s) de {legit}.",
+                        recommendation="Typosquatting probable ; bloquer le domaine.",
                     )
                 )
                 return findings
@@ -95,9 +95,9 @@ def check_age(domain: str, allow_network: bool) -> tuple[list[Finding], dict]:
         if age_days < threshold:
             return [
                 Finding(
-                    "B8", f"Domain registered {age_days} days ago", Severity.HIGH,
-                    detail=f"{domain} created {created.date()} (< {threshold}d).",
-                    recommendation="Newly-registered domains are a strong phishing signal.",
+                    "B8", f"Domaine enregistré il y a {age_days} jours", Severity.HIGH,
+                    detail=f"{domain} créé le {created.date()} (< {threshold} j).",
+                    recommendation="Un domaine récemment enregistré est un fort indicateur de phishing.",
                 )
             ], meta
     except Exception:

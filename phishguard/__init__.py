@@ -1,4 +1,4 @@
-"""PhishGuard — static phishing email analysis and DNS security audit.
+"""PhishGuard — static phishing email analysis.
 
 A defensive (blue-team) CLI tool. It never sends email, opens links, or
 executes attachments; all analysis is static.

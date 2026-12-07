@@ -1,93 +1,80 @@
 # PhishGuard
 
-**Static phishing-email analysis & DNS security audit — a defensive (blue-team) CLI.**
+**Analyse statique d'e-mails de phishing — un outil CLI défensif (blue team).**
 
-PhishGuard answers two questions a SOC analyst and a mail admin ask every day:
+PhishGuard répond à la question qu'un analyste SOC se pose chaque jour : **ce `.eml`
+est-il un e-mail de phishing ?** Il analyse le message de façon statique, contrôle
+les résultats SPF/DKIM/DMARC consignés dans ses en-têtes, la cohérence
+From/Reply-To/Return-Path, la chaîne `Received`, les domaines expéditeurs sosies ou
+récents, les URL, les pièces jointes et le contenu, extrait et enrichit les IOC,
+puis attribue un score au message et le relie à MITRE ATT&CK.
 
-1. **Is this `.eml` a phishing email?** — it parses the message statically, checks
-   SPF/DKIM/DMARC results, From/Reply-To/Return-Path consistency, the `Received`
-   chain, lookalike/young sender domains, URLs, attachments and content, extracts
-   and enriches IOCs, then scores the message and maps it to MITRE ATT&CK.
-2. **Is this domain configured to resist email spoofing and DNS attacks?** — it
-   audits SPF, DMARC, DKIM, DNSSEC, CAA, MX/NS, MTA-STS, TLS-RPT, open zone
-   transfers and dangling-CNAME subdomain takeover, and grades it A–F.
-
-> **It is defensive and static by design.** PhishGuard never sends email, never
-> opens a link, and never executes an attachment. It is not a phishing-campaign
-> tool. See [Safety & ethics](#safety--ethics).
+> **Défensif et statique par conception.** PhishGuard n'envoie jamais d'e-mail,
+> n'ouvre jamais de lien et n'exécute jamais de pièce jointe. Ce n'est pas un outil
+> de campagne de phishing. Voir [Sécurité et éthique](#sécurité-et-éthique).
 
 ## Architecture
 
 ```
-  example.com ─▶ ┌─────────────┐ ◀─ suspicious.eml
-                 │  CLI (typer)│
-                 └──────┬──────┘
-         ┌──────────────┴──────────────┐
-         ▼                             ▼
-  Module A: DNS Audit          Module B: Email Analysis
-  SPF/DMARC/DKIM/DNSSEC         parser ▸ headers ▸ sender
-  CAA/MX/NS/MTA-STS/TLS-RPT     urls ▸ attachments ▸ content
-  zone transfer ▸ takeover              │
-         │                     Threat-intel enrichment
-         │                     (VirusTotal / AbuseIPDB / URLhaus)
-         └───────────┬──────────────────┘
-                     ▼
-         Scoring ▸ verdict ▸ MITRE ATT&CK
+            suspect.eml
+                  │
+           ┌──────▼──────┐
+           │ CLI (typer) │
+           └──────┬──────┘
+                  ▼
+           Analyse de l'e-mail
+      parser ▸ headers ▸ sender
+      urls ▸ attachments ▸ content
+                  │
+      Enrichissement threat intel
+   (VirusTotal / AbuseIPDB / URLhaus)
+                  ▼
+      Score ▸ verdict ▸ MITRE ATT&CK
    ┌─────────┬──────────┬───────────┬──────────────┐
    Terminal  JSON       HTML        alerts.json ─▶ Wazuh
 ```
 
-## Install
+## Installation
 
 ```bash
-python -m pip install -r requirements.txt       # core features
-# optional deep-inspection libs (DKIM verify, WHOIS, file-type, macros):
+python -m pip install -r requirements.txt       # fonctionnalités de base
+# bibliothèques optionnelles d'inspection approfondie (vérif. DKIM, WHOIS, type de fichier, macros) :
 python -m pip install -e ".[full]"
-cp .env.example .env                             # add free API keys (optional)
+cp .env.example .env                             # ajouter des clés d'API gratuites (optionnel)
 ```
 
-Core features work with no API keys and with `--offline`. Optional libraries
-(`dkimpy`, `python-whois`, `python-magic`, `oletools`) enable extra checks; when
-they are absent those checks are skipped, not failed.
+Les fonctionnalités de base marchent sans clé d'API et avec `--offline`. Les
+bibliothèques optionnelles (`dkimpy`, `python-whois`, `python-magic`, `oletools`)
+activent des contrôles supplémentaires ; en leur absence, ces contrôles sont
+ignorés, pas mis en échec.
 
-## Usage
+## Utilisation
 
 ```bash
-# DNS audit
-python -m phishguard dns example.com
-python -m phishguard dns example.com --format json -o report.json
-python -m phishguard dns zonetransfer.me        # learning domain with open AXFR
-
-# Email analysis
 python -m phishguard email samples/phishing/paypal_lookalike.eml
 python -m phishguard email samples/phishing/paypal_lookalike.eml --html report.html --siem
-python -m phishguard email samples/ --summary   # batch a folder
-python -m phishguard email sample.eml --offline # no WHOIS/DNS/TI calls
+python -m phishguard email samples/ --summary   # traiter un dossier en lot
+python -m phishguard email sample.eml --offline # aucun appel WHOIS / TI
 ```
 
-(After `pip install -e .` the shorter `phishguard ...` command also works.)
+(Après `pip install -e .`, la commande plus courte `phishguard ...` fonctionne aussi.)
 
-## Checks
+## Contrôles
 
-**DNS audit (Module A):** MX · SPF (`+all`, `?all`, >10 lookups, multiples) ·
-DMARC (`p=none`, missing `rua`, `pct<100`) · DKIM (common selectors, weak keys) ·
-DNSSEC · CAA · open zone transfer (AXFR) · MTA-STS · TLS-RPT · name-server
-diversity · subdomain takeover (crt.sh + dangling CNAME).
+Résultats d'authentification · re-vérification DKIM · From/Reply-To/Return-Path ·
+usurpation du nom affiché · chaîne `Received` / IP d'origine · Message-ID ·
+âge du domaine · typosquatting · punycode · texte du lien vs href ·
+URL à IP brute / raccourcies · TLD à risque · mots-clés d'identifiants ·
+formulaires HTML · hash des pièces jointes · type réel du fichier · extensions
+dangereuses et doubles · macros Office · archives protégées par mot de passe ·
+mots-clés d'urgence / financiers / de politesse générique.
 
-**Email analysis (Module B):** auth results · DKIM re-verify · From/Reply-To/
-Return-Path · display-name spoofing · `Received` chain / origin IP · Message-ID ·
-sender-domain DNS cross-check · domain age · typosquatting · punycode · link-text
-vs href · IP/shortener URLs · risky TLDs · credential keywords · HTML forms ·
-attachment hashing · real file type · dangerous & double extensions · Office
-macros · password-protected archives · urgency/financial/greeting keywords.
+## Score
 
-## Scoring
+Les constats s'additionnent. `0–29 sain`, `30–59 suspect`, `≥60 phishing`.
 
-- **Email:** findings add up. `0–29 clean`, `30–59 suspicious`, `≥60 phishing`.
-- **DNS:** starts at 100, penalties subtract. `A≥90 · B≥75 · C≥60 · D≥40 · F<40`.
-
-Weights, keywords, brands and risky TLDs live in `config/*.yaml` — tune without
-touching code.
+Les pondérations, mots-clés, marques et TLD à risque se trouvent dans
+`config/*.yaml` — ajustables sans toucher au code.
 
 ## MITRE ATT&CK
 
@@ -96,23 +83,23 @@ touching code.
 
 ## SIEM (Wazuh)
 
-`--siem` appends one compact JSON line per result to `alerts.json`
-(`/var/log/phishguard/alerts.json` on Linux; `logs/alerts.json` on Windows dev).
-Wire it up with the files in [`wazuh/`](wazuh/): add `ossec_localfile.xml` to the
-agent's `ossec.conf` and `local_rules.xml` to the manager, then validate with
+`--siem` ajoute une ligne JSON compacte par résultat dans `alerts.json`
+(`/var/log/phishguard/alerts.json` sous Linux ; `logs/alerts.json` en dev sous Windows).
+Branchez-le avec les fichiers de [`wazuh/`](wazuh/) : ajoutez `ossec_localfile.xml` au
+`ossec.conf` de l'agent et `local_rules.xml` au manager, puis validez avec
 `wazuh-logtest`.
 
-## Evaluation (false-positive tracking)
+## Évaluation (suivi des faux positifs)
 
-Always test against **legitimate** mail too, so you can report a false-positive
-rate (a question interviewers love).
+Testez toujours aussi sur des e-mails **légitimes**, afin de pouvoir annoncer un taux
+de faux positifs (une question que les recruteurs adorent).
 
-| Dataset  | Emails | Correct | False positive | False negative |
-|----------|--------|---------|----------------|----------------|
-| Phishing | …      | …       | –              | …              |
-| Legit    | …      | –       | …              | –              |
+| Jeu de données | E-mails | Corrects | Faux positifs | Faux négatifs |
+|----------------|---------|----------|---------------|---------------|
+| Phishing       | …       | …        | –             | …             |
+| Légitimes      | …       | –        | …             | –             |
 
-Fill this in after running the tool over your sample corpus.
+À compléter après avoir lancé l'outil sur votre corpus d'échantillons.
 
 ## Tests
 
@@ -120,21 +107,19 @@ Fill this in after running the tool over your sample corpus.
 python -m pytest -q
 ```
 
-## Safety & ethics
+## Sécurité et éthique
 
-- Static analysis only; work inside a VM when handling live samples.
-- Never open links or attachments from analysed email.
-- Only send **hashes** to VirusTotal — never upload files.
-- All IOCs in reports are **defanged** (`hxxp`, `[.]`).
-- Only run zone-transfer / subdomain scans against domains you own or are
-  authorised to test (e.g. `zonetransfer.me`).
-- Never commit API keys (`.env` is git-ignored) or real personal email.
+- Analyse statique uniquement ; travaillez dans une VM lorsque vous manipulez des échantillons réels.
+- N'ouvrez jamais les liens ni les pièces jointes des e-mails analysés.
+- N'envoyez que des **hash** à VirusTotal — n'y téléversez jamais de fichiers.
+- Tous les IOC des rapports sont **neutralisés** (`hxxp`, `[.]`).
+- Ne commitez jamais de clés d'API (`.env` est ignoré par git) ni de vrais e-mails personnels.
 
-## Roadmap
+## Feuille de route
 
-IMAP ingestion of a reporting mailbox · QR-code (quishing) detection · small
-FastAPI UI · STIX/MISP export · Sigma rules.
+Ingestion IMAP d'une boîte de signalement · détection de QR codes (quishing) ·
+petite interface FastAPI · export STIX/MISP · règles Sigma.
 
-## License
+## Licence
 
 MIT

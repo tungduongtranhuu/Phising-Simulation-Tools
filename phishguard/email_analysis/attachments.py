@@ -51,9 +51,9 @@ def analyse(attachments: list[Attachment], body_text: str) -> tuple[list[Finding
         if ext in dangerous:
             findings.append(
                 Finding(
-                    "B20", f"Dangerous attachment extension: {name}", Severity.HIGH,
+                    "B20", f"Extension de pièce jointe dangereuse : {name}", Severity.HIGH,
                     detail=f"sha256={sha256}",
-                    recommendation="Do not open; detonate in an isolated sandbox if needed.",
+                    recommendation="Ne pas ouvrir ; si nécessaire, faire détoner dans une sandbox isolée.",
                 )
             )
 
@@ -61,9 +61,9 @@ def analyse(attachments: list[Attachment], body_text: str) -> tuple[list[Finding
         if _DOUBLE_EXT_RE.search(name):
             findings.append(
                 Finding(
-                    "B21", f"Double extension disguises executable: {name}", Severity.HIGH,
+                    "B21", f"Double extension masquant un exécutable : {name}", Severity.HIGH,
                     detail=f"sha256={sha256}",
-                    recommendation="Strong malware indicator; quarantine.",
+                    recommendation="Fort indicateur de malware ; mettre en quarantaine.",
                 )
             )
 
@@ -81,9 +81,9 @@ def analyse(attachments: list[Attachment], body_text: str) -> tuple[list[Finding
                 if exe_like and ext not in ("exe", "dll", "scr", "com"):
                     findings.append(
                         Finding(
-                            "B19", f"File type mismatch: {name} is actually {mime}", Severity.HIGH,
-                            detail=f"Claimed .{ext} but magic says {mime}. sha256={sha256}",
-                            recommendation="Extension spoofing; treat as malicious.",
+                            "B19", f"Type de fichier incohérent : {name} est en réalité {mime}", Severity.HIGH,
+                            detail=f"Annoncé .{ext} mais magic détecte {mime}. sha256={sha256}",
+                            recommendation="Usurpation d'extension ; traiter comme malveillant.",
                         )
                     )
 
@@ -112,17 +112,17 @@ def _scan_macros(name: str, payload: bytes, sha256: str) -> list[Finding]:
         if autorun or suspect:
             findings.append(
                 Finding(
-                    "B22", f"Auto-executing Office macro in {name}", Severity.HIGH,
+                    "B22", f"Macro Office à exécution automatique dans {name}", Severity.HIGH,
                     detail=f"autorun={autorun} calls={suspect} sha256={sha256}",
-                    recommendation="Macro malware; block and alert the user.",
+                    recommendation="Malware à macro ; bloquer et prévenir l'utilisateur.",
                 )
             )
         else:
             findings.append(
                 Finding(
-                    "B22", f"Office macro present in {name}", Severity.MEDIUM,
+                    "B22", f"Macro Office présente dans {name}", Severity.MEDIUM,
                     detail=f"sha256={sha256}",
-                    recommendation="Review the macro in a sandbox.",
+                    recommendation="Analyser la macro dans une sandbox.",
                 )
             )
     except Exception:
@@ -139,12 +139,12 @@ def _scan_zip(name: str, payload: bytes, body_text: str) -> list[Finding]:
     if not encrypted:
         return []
     pwd_hint = bool(re.search(r"\b(password|mot de passe|mdp)\b", (body_text or ""), re.IGNORECASE))
-    detail = f"{name} is a password-protected archive"
+    detail = f"{name} est une archive protégée par mot de passe"
     if pwd_hint:
-        detail += "; password appears in the email body (AV-evasion technique)"
+        detail += " ; le mot de passe figure dans le corps de l'e-mail (technique de contournement antivirus)"
     return [
         Finding(
-            "B23", "Password-protected archive", Severity.MEDIUM, detail=detail,
-            recommendation="Encrypted archives bypass mail AV; inspect carefully.",
+            "B23", "Archive protégée par mot de passe", Severity.MEDIUM, detail=detail,
+            recommendation="Les archives chiffrées échappent à l'antivirus de messagerie ; inspecter avec soin.",
         )
     ]

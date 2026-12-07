@@ -43,9 +43,9 @@ def build_enricher(offline: bool = False):
                 if res and res.get("found") and res.get("malicious", 0) >= 3:
                     findings.append(
                         Finding(
-                            "VT", f"VirusTotal: {res['malicious']} engines flag attachment",
+                            "VT", f"VirusTotal : {res['malicious']} moteurs signalent la pièce jointe",
                             Severity.CRITICAL, detail=f"sha256={h}",
-                            recommendation="Known-malicious file; block the hash org-wide.",
+                            recommendation="Fichier malveillant connu ; bloquer le hash dans toute l'organisation.",
                         )
                     )
 
@@ -55,10 +55,10 @@ def build_enricher(offline: bool = False):
                 if res and res.get("score", 0) > 50:
                     findings.append(
                         Finding(
-                            "ABUSE", f"AbuseIPDB score {res['score']} for sender IP",
+                            "ABUSE", f"Score AbuseIPDB de {res['score']} pour l'IP expéditrice",
                             Severity.HIGH,
                             detail=f"{ip} ({res.get('country')}, {res.get('isp')})",
-                            recommendation="Sending IP has a bad reputation; block at the gateway.",
+                            recommendation="L'IP d'envoi a une mauvaise réputation ; la bloquer sur la passerelle.",
                         )
                     )
 
@@ -68,9 +68,9 @@ def build_enricher(offline: bool = False):
                 if res and res.get("listed"):
                     findings.append(
                         Finding(
-                            "VT", f"URLhaus lists URL as {res.get('threat') or 'malicious'}",
+                            "VT", f"URLhaus référence l'URL comme {res.get('threat') or 'malveillante'}",
                             Severity.CRITICAL, detail=url,
-                            recommendation="Known malware URL; block the domain.",
+                            recommendation="URL de malware connue ; bloquer le domaine.",
                         )
                     )
 

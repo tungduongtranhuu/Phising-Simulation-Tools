@@ -46,7 +46,8 @@ def parse_file(path: str | Path) -> ParsedEmail:
     msg = BytesParser(policy=policy.default).parsebytes(raw)
 
     parsed = ParsedEmail(path=str(path), raw=raw, msg=msg)
-    parsed.headers = {k.lower(): str(v) for k, v in msg.items()}
+    for k, v in msg.items():
+        parsed.headers.setdefault(k.lower(), str(v))
 
     for part in msg.walk():
         if part.is_multipart():
@@ -55,7 +56,8 @@ def parse_file(path: str | Path) -> ParsedEmail:
         disp = (part.get_content_disposition() or "").lower()
         filename = part.get_filename()
 
-        if disp == "attachment" or filename:
+        is_body = ctype in ("text/plain", "text/html") and disp != "attachment" and not filename
+        if not is_body:
             payload = part.get_payload(decode=True) or b""
             parsed.attachments.append(
                 Attachment(
@@ -76,7 +78,27 @@ def parse_file(path: str | Path) -> ParsedEmail:
 def _safe_body(part) -> str:
     try:
         content = part.get_content()
-        return content if isinstance(content, str) else str(content)
+        if isinstance(content, str):
+            return content
     except Exception:
-        payload = part.get_payload(decode=True) or b""
+        pass
+    payload = part.get_payload(decode=True) or b""
+    charset = part.get_content_charset() or "utf-8"
+    try:
+        return payload.decode(charset, "replace")
+    except LookupError:
         return payload.decode("utf-8", "replace")
+
+
+if __name__ == "__main__":
+    import sys
+
+    p = parse_file(sys.argv[1])
+    print("path:", p.path)
+    print("raw:", len(p.raw), "bytes")
+    #print("headers:", [key for key,value in p.headers.items()])
+    print("dkim:", p.header("dkim-signature"))
+    print("text:", len(p.text), "characters")
+    print("html:", len(p.html), "words")
+    for att in p.attachments:
+        print("Attachment:", att.filename, att.content_type, att.size, "bytes")

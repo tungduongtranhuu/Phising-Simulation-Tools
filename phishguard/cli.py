@@ -17,7 +17,7 @@ except Exception:  # pragma: no cover
 
 app = typer.Typer(
     add_completion=False,
-    help="PhishGuard — static phishing email analysis & DNS security audit (defensive).",
+    help="PhishGuard — analyse statique d'e-mails de phishing (défensive).",
     no_args_is_help=True,
 )
 
@@ -31,67 +31,23 @@ def _version_cb(value: bool):
 @app.callback()
 def main(
     version: bool = typer.Option(
-        False, "--version", callback=_version_cb, is_eager=True, help="Show version and exit."
+        False, "--version", callback=_version_cb, is_eager=True, help="Afficher la version et quitter."
     ),
 ):
-    """Defensive tooling only: PhishGuard never sends mail, opens links, or runs files."""
-
-
-@app.command()
-def dns(
-    domain: str = typer.Argument(..., help="Domain to audit, e.g. example.com"),
-    fmt: str = typer.Option("console", "--format", "-f", help="console | json"),
-    output: Optional[Path] = typer.Option(None, "-o", "--output", help="Write output to file"),
-    offline: bool = typer.Option(False, "--offline", help="No outbound HTTP (MTA-STS, crt.sh)"),
-    no_zone_transfer: bool = typer.Option(
-        False, "--no-zone-transfer", help="Skip AXFR test (only test domains you may test)"
-    ),
-    no_takeover: bool = typer.Option(False, "--no-takeover", help="Skip subdomain-takeover scan"),
-    html: Optional[Path] = typer.Option(None, "--html", help="Write an HTML report to this path"),
-    siem: bool = typer.Option(False, "--siem", help="Append a compact alert line for Wazuh"),
-):
-    """Audit a domain's email/DNS security posture (SPF, DMARC, DKIM, DNSSEC, ...)."""
-    from .dns_audit import audit
-    from .output import console, html_report, json_out, siem as siem_out
-
-    report = audit(
-        domain,
-        allow_network=not offline,
-        do_zone_transfer=not no_zone_transfer,
-        do_takeover=not no_takeover,
-    )
-
-    if fmt == "json":
-        text = json_out.to_json(report)
-        if output:
-            output.write_text(text, encoding="utf-8")
-            console.console.print(f"[green]Wrote[/] {output}")
-        else:
-            typer.echo(text)
-    else:
-        console.render_dns(report)
-        if output:
-            output.write_text(json_out.to_json(report), encoding="utf-8")
-
-    if html:
-        html_report.write_html(report, html, kind="dns")
-        console.console.print(f"[green]HTML report:[/] {html}")
-    if siem:
-        path = siem_out.emit(report)
-        console.console.print(f"[green]SIEM line appended:[/] {path}")
+    """Outil purement défensif : PhishGuard n'envoie jamais d'e-mail, n'ouvre aucun lien et n'exécute aucun fichier."""
 
 
 @app.command("email")
 def email_cmd(
-    target: Path = typer.Argument(..., help="A .eml file, or a directory of .eml files"),
+    target: Path = typer.Argument(..., help="Un fichier .eml, ou un dossier de fichiers .eml"),
     fmt: str = typer.Option("console", "--format", "-f", help="console | json"),
-    output: Optional[Path] = typer.Option(None, "-o", "--output", help="Write JSON to this file"),
-    html: Optional[Path] = typer.Option(None, "--html", help="Write an HTML report (single file)"),
-    siem: bool = typer.Option(False, "--siem", help="Append a compact alert line for Wazuh"),
-    offline: bool = typer.Option(False, "--offline", help="No WHOIS / DNS / threat-intel calls"),
-    summary: bool = typer.Option(False, "--summary", help="Batch mode: print a summary table"),
+    output: Optional[Path] = typer.Option(None, "-o", "--output", help="Écrire le JSON dans ce fichier"),
+    html: Optional[Path] = typer.Option(None, "--html", help="Générer un rapport HTML (fichier unique)"),
+    siem: bool = typer.Option(False, "--siem", help="Ajouter une ligne d'alerte compacte pour Wazuh"),
+    offline: bool = typer.Option(False, "--offline", help="Aucun appel WHOIS / threat intelligence"),
+    summary: bool = typer.Option(False, "--summary", help="Mode lot : afficher un tableau récapitulatif"),
 ):
-    """Analyse one .eml file (or a folder) for phishing indicators."""
+    """Analyser un fichier .eml (ou un dossier) à la recherche d'indicateurs de phishing."""
     from .email_analysis import analyse_file
     from .intel import build_enricher
     from .output import console, html_report, json_out, siem as siem_out
@@ -102,7 +58,7 @@ def email_cmd(
     if target.is_dir():
         files = sorted(target.rglob("*.eml"))
         if not files:
-            console.console.print(f"[yellow]No .eml files found in {target}[/]")
+            console.console.print(f"[yellow]Aucun fichier .eml trouvé dans {target}[/]")
             raise typer.Exit(1)
     else:
         files = [target]
@@ -112,7 +68,7 @@ def email_cmd(
         try:
             report = analyse_file(f, allow_network=not offline, enrich=enrich)
         except Exception as exc:  # keep batch going
-            console.console.print(f"[red]Failed on {f}: {exc}[/]")
+            console.console.print(f"[red]Échec sur {f} : {exc}[/]")
             continue
         reports.append(report)
 
@@ -131,11 +87,11 @@ def email_cmd(
         import json as _json
         payload = [r.to_dict() for r in reports] if len(reports) > 1 else reports[0].to_dict()
         output.write_text(_json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        console.console.print(f"[green]Wrote[/] {output}")
+        console.console.print(f"[green]Écrit :[/] {output}")
 
     if html and reports:
         html_report.write_html(reports[0], html, kind="email")
-        console.console.print(f"[green]HTML report:[/] {html}")
+        console.console.print(f"[green]Rapport HTML :[/] {html}")
 
 
 if __name__ == "__main__":

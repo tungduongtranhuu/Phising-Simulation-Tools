@@ -1,4 +1,4 @@
-# TLDs frequently abused for phishing / malware distribution.
+# TLD fréquemment abusés pour le phishing / la diffusion de malware.
 risky_tlds:
   - zip
   - mov
@@ -24,7 +24,7 @@ risky_tlds:
   - monster
   - quest
 
-# URL shorteners (they hide the true destination).
+# Raccourcisseurs d'URL (ils masquent la vraie destination).
 shorteners:
   - bit.ly
   - tinyurl.com
@@ -39,7 +39,7 @@ shorteners:
   - rebrand.ly
   - t.ly
 
-# Dangerous attachment extensions.
+# Extensions de pièces jointes dangereuses.
 dangerous_extensions:
   - exe
   - scr
@@ -64,7 +64,7 @@ dangerous_extensions:
   - html
   - htm
 
-# Login/credential-harvest keywords in URL paths.
+# Mots-clés de connexion / collecte d'identifiants dans les chemins d'URL.
 login_keywords:
   - login
   - signin

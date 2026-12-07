@@ -61,5 +61,4 @@ def email_thresholds() -> dict[str, int]:
     return scoring().get("email", {}).get("verdict_thresholds", {"suspicious": 30, "phishing": 60})
 
 
-def dns_scoring() -> dict[str, Any]:
-    return scoring().get("dns", {})
+        

@@ -1,6 +1,6 @@
-# Frequently-impersonated brands and their legitimate root domains.
-# Used for lookalike / typosquatting detection (Levenshtein distance) and
-# display-name-spoof detection (brand word in display name + foreign domain).
+# Marques fréquemment usurpées et leurs domaines racines légitimes.
+# Utilisé pour la détection de sosies / typosquatting (distance de Levenshtein) et
+# d'usurpation du nom affiché (nom de marque dans le nom affiché + domaine étranger).
 brands:
   paypal: [paypal.com]
   microsoft: [microsoft.com, outlook.com, office.com, live.com]
@@ -28,5 +28,5 @@ brands:
   "dropbox": [dropbox.com]
   "adobe": [adobe.com]
 
-# Max Levenshtein distance from a brand root to flag as lookalike.
+# Distance de Levenshtein max. par rapport à une racine de marque pour signaler un sosie.
 max_distance: 2

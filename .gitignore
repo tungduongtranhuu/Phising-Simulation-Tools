@@ -9,8 +9,9 @@ __pycache__/
 build/
 dist/
 .venv/
-venv/
-env/
+private_docs/
+samples test/
+test_config.py
 
 # Caches
 .cache/
