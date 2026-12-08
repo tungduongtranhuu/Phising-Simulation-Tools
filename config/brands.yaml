@@ -1,32 +1,294 @@
-# Marques fréquemment usurpées et leurs domaines racines légitimes.
-# Utilisé pour la détection de sosies / typosquatting (distance de Levenshtein) et
-# d'usurpation du nom affiché (nom de marque dans le nom affiché + domaine étranger).
+# Marques fréquemment usurpées.
+#   names           : termes cherchés (mot entier, sans accents) dans le nom affiché
+#                     (défaut : la clé, "-" remplacé par une espace)
+#   domains         : domaines d'ENVOI officiels (eTLD+1)
+#   mailbox_domains : boîtes mail que n'importe qui peut créer (gmail.com, laposte.net…)
+#                     -> pas des sosies (B9), mais n'authentifient PAS la marque (B4)
+#                     Un domaine présent dans les DEUX listes (orange.fr, free.fr) reste
+#                     officiel pour sa propre marque.
+#   any_tld         : true -> <nom>.<n'importe quel TLD> est officiel (google.fr, google.de…)
+#   generic         : true -> nom = mot courant ; seuls les `names` explicites sont cherchés
+#
+# Astuce : "Booking.com" est normalisé en "booking com", "Disney+" en "disney".
 brands:
-  paypal: [paypal.com]
-  microsoft: [microsoft.com, outlook.com, office.com, live.com]
-  apple: [apple.com, icloud.com]
-  google: [google.com, gmail.com]
-  amazon: [amazon.com, amazon.fr]
-  netflix: [netflix.com]
-  facebook: [facebook.com, meta.com]
-  instagram: [instagram.com]
-  linkedin: [linkedin.com]
-  dhl: [dhl.com]
-  fedex: [fedex.com]
-  ups: [ups.com]
-  laposte: [laposte.fr, laposte.net]
-  "chronopost": [chronopost.fr]
-  "impots": [impots.gouv.fr]
-  "ameli": [ameli.fr]
-  "orange": [orange.fr]
-  "free": [free.fr]
-  "sfr": [sfr.fr]
-  "credit-agricole": [credit-agricole.fr]
-  "bnpparibas": [bnpparibas.net, mabanque.bnpparibas]
-  "societegenerale": [societegenerale.fr]
-  "docusign": [docusign.com, docusign.net]
-  "dropbox": [dropbox.com]
-  "adobe": [adobe.com]
+
+  # ── Tech / cloud / messagerie ─────────────────────────────────────────────
+  microsoft:
+    names: [microsoft, office 365, microsoft 365, outlook, onedrive, sharepoint, microsoft teams]
+    domains: [microsoft.com, microsoftonline.com, office.com, office365.com, sharepointonline.com]
+    mailbox_domains: [outlook.com, outlook.fr, hotmail.com, hotmail.fr, live.com, live.fr, msn.com]
+  apple:
+    names: [apple, icloud, itunes, app store, apple id, apple pay]
+    domains: [apple.com]
+    mailbox_domains: [icloud.com, me.com, mac.com]
+  google:
+    names: [google, gmail, google drive, google workspace, google meet, youtube]
+    domains: [google.com, youtube.com]
+    mailbox_domains: [gmail.com, googlemail.com]
+    any_tld: true
+  yahoo:
+    domains: [yahoo.com]
+    mailbox_domains: [yahoo.fr, ymail.com]
+  proton:
+    names: [proton mail, protonmail]
+    domains: [proton.me]
+    mailbox_domains: [protonmail.com, pm.me]
+  docusign:
+    domains: [docusign.com, docusign.net]
+  dropbox:
+    domains: [dropbox.com, dropboxmail.com]
+  adobe:
+    names: [adobe, adobe sign, acrobat]
+    domains: [adobe.com]
+  wetransfer:
+    domains: [wetransfer.com]
+  zoom:
+    names: [zoom video, zoom meeting, zoom us]
+    domains: [zoom.us, zoom.com]
+    generic: true
+  slack:
+    domains: [slack.com]
+  github:
+    domains: [github.com]
+
+  # ── Réseaux sociaux / messageries ─────────────────────────────────────────
+  facebook:
+    names: [facebook, meta business, messenger]
+    domains: [facebook.com, facebookmail.com, meta.com]
+  instagram:
+    domains: [instagram.com]
+  whatsapp:
+    domains: [whatsapp.com]
+  linkedin:
+    domains: [linkedin.com]
+  tiktok:
+    domains: [tiktok.com]
+  snapchat:
+    domains: [snapchat.com]
+  twitter:
+    names: [twitter]
+    domains: [twitter.com]
+  telegram:
+    domains: [telegram.org]
+  discord:
+    domains: [discord.com]
+
+  # ── Streaming / jeux ──────────────────────────────────────────────────────
+  netflix:
+    domains: [netflix.com]
+  spotify:
+    domains: [spotify.com]
+  disney:
+    names: [disney plus, disney]
+    domains: [disneyplus.com, disney.com]
+  canalplus:
+    names: [canal plus, mycanal]
+    domains: [canalplus.com]
+  steam:
+    names: [steam support, steam community, steampowered]
+    domains: [steampowered.com, steamcommunity.com]
+    generic: true
+  epicgames:
+    names: [epic games]
+    domains: [epicgames.com]
+  roblox:
+    domains: [roblox.com]
+
+  # ── E-commerce / petites annonces ─────────────────────────────────────────
+  amazon:
+    names: [amazon, prime video, amazon prime]
+    domains: [amazon.com, amazon.fr, amazon.de, amazon.co.uk, amazon.es, amazon.it, amazon.ca]
+  ebay:
+    domains: [ebay.com, ebay.fr, ebay.de, ebay.co.uk, ebay.it]
+  aliexpress:
+    domains: [aliexpress.com]
+  shein:
+    domains: [shein.com]
+  temu:
+    domains: [temu.com]
+  zalando:
+    domains: [zalando.fr, zalando.com]
+  vinted:
+    domains: [vinted.fr, vinted.com]
+  leboncoin:
+    domains: [leboncoin.fr]
+  cdiscount:
+    domains: [cdiscount.com]
+  fnac:
+    domains: [fnac.com]
+  darty:
+    domains: [darty.com]
+  ikea:
+    domains: [ikea.com]
+  carrefour:
+    domains: [carrefour.fr, carrefour.com]
+
+  # ── Voyage / transport ────────────────────────────────────────────────────
+  booking:
+    names: [booking com]
+    domains: [booking.com]
+    generic: true
+  airbnb:
+    domains: [airbnb.com, airbnb.fr]
+  airfrance:
+    names: [air france]
+    domains: [airfrance.fr, airfrance.com]
+  sncf:
+    names: [sncf, sncf connect]
+    domains: [sncf-connect.com, sncf.com]
+  uber:
+    names: [uber, uber eats]
+    domains: [uber.com]
+
+  # ── Livraison ─────────────────────────────────────────────────────────────
+  dhl:
+    domains: [dhl.com, dhl.fr, dhl.de]
+  fedex:
+    domains: [fedex.com]
+  ups:
+    domains: [ups.com]
+  dpd:
+    domains: [dpd.fr, dpd.com]
+  laposte:
+    names: [la poste, laposte]
+    domains: [laposte.fr]
+    mailbox_domains: [laposte.net]
+  colissimo:
+    domains: [colissimo.fr]
+  chronopost:
+    domains: [chronopost.fr]
+  mondialrelay:
+    names: [mondial relay]
+    domains: [mondialrelay.fr, mondialrelay.com]
+
+  # ── Administration française ──────────────────────────────────────────────
+  impots:
+    names: [impots, impot, dgfip, finances publiques]
+    domains: [impots.gouv.fr, finances.gouv.fr]
+  ameli:
+    names: [ameli, assurance maladie, cpam]
+    domains: [ameli.fr]
+  caf:
+    names: [caf, allocations familiales]
+    domains: [caf.fr]
+  antai:
+    names: [antai]
+    domains: [antai.gouv.fr]
+  ants:
+    names: [ants gouv, agence nationale des titres securises]
+    domains: [ants.gouv.fr]
+    generic: true
+  servicepublic:
+    names: [service public]
+    domains: [service-public.fr]
+  francetravail:
+    names: [france travail, pole emploi]
+    domains: [francetravail.fr, pole-emploi.fr]
+  cpf:
+    names: [mon compte formation, moncompteformation, cpf]
+    domains: [moncompteformation.gouv.fr]
+  urssaf:
+    domains: [urssaf.fr]
+
+  # ── Banques françaises / néobanques ───────────────────────────────────────
+  credit-agricole:
+    names: [credit agricole]
+    domains: [credit-agricole.fr, credit-agricole.com]
+  bnpparibas:
+    names: [bnp, bnp paribas]
+    domains: [bnpparibas.com, bnpparibas.net, mabanque.bnpparibas]
+  societegenerale:
+    names: [societe generale]
+    domains: [societegenerale.fr, societegenerale.com]
+  labanquepostale:
+    names: [banque postale, la banque postale]
+    domains: [labanquepostale.fr]
+  lcl:
+    domains: [lcl.fr]
+  caisse-epargne:
+    names: [caisse d epargne, caisse epargne]
+    domains: [caisse-epargne.fr]
+  banquepopulaire:
+    names: [banque populaire]
+    domains: [banquepopulaire.fr]
+  creditmutuel:
+    names: [credit mutuel]
+    domains: [creditmutuel.fr]
+  cic:
+    domains: [cic.fr]
+  boursobank:
+    names: [boursorama, boursobank]
+    domains: [boursorama.com, boursobank.com]
+  hellobank:
+    names: [hello bank]
+    domains: [hellobank.fr]
+  fortuneo:
+    domains: [fortuneo.fr]
+  revolut:
+    domains: [revolut.com]
+  n26:
+    domains: [n26.com]
+  qonto:
+    domains: [qonto.com]
+  lydia:
+    names: [lydia app, lydia pro]
+    domains: [lydia-app.com]
+    generic: true
+
+  # ── Paiement / transfert ──────────────────────────────────────────────────
+  paypal:
+    domains: [paypal.com, paypal.fr, paypal.me]
+  visa:
+    domains: [visa.com, visa.fr, visa.com.br]
+  mastercard:
+    domains: [mastercard.com, mastercard.fr]
+  amex:
+    names: [american express, amex]
+    domains: [americanexpress.com, aexp.com]
+  westernunion:
+    names: [western union]
+    domains: [westernunion.com]
+
+  # ── Crypto ────────────────────────────────────────────────────────────────
+  binance:
+    domains: [binance.com]
+  coinbase:
+    domains: [coinbase.com]
+  kraken:
+    domains: [kraken.com]
+  ledger:
+    names: [ledger live, ledger nano, ledger wallet]
+    domains: [ledger.com]
+    generic: true
+  metamask:
+    domains: [metamask.io]
+
+  # ── Télécom / énergie ─────────────────────────────────────────────────────
+  orange:
+    names: [orange assistance, service client orange]
+    domains: [orange.com, orange.fr]
+    mailbox_domains: [orange.fr, wanadoo.fr]   # orange.fr : officiel ET boîtes clients
+    generic: true
+  sosh:
+    domains: [sosh.fr]
+  free:
+    names: [free mobile, freebox]
+    domains: [free.fr, free-mobile.fr]
+    mailbox_domains: [free.fr]
+    generic: true
+  sfr:
+    domains: [sfr.fr]
+    mailbox_domains: [sfr.fr]
+  bouygues:
+    names: [bouygues telecom, bouygues]
+    domains: [bouyguestelecom.fr]
+  edf:
+    domains: [edf.fr]
+  engie:
+    domains: [engie.fr, engie.com]
+  totalenergies:
+    names: [totalenergies, total energies]
+    domains: [totalenergies.fr, totalenergies.com]
 
 # Distance de Levenshtein max. par rapport à une racine de marque pour signaler un sosie.
-max_distance: 2
+max_distance: 1

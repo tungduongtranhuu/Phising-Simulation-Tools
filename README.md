@@ -5,8 +5,8 @@
 PhishGuard répond à la question qu'un analyste SOC se pose chaque jour : **ce `.eml`
 est-il un e-mail de phishing ?** Il analyse le message de façon statique, contrôle
 les résultats SPF/DKIM/DMARC consignés dans ses en-têtes, la cohérence
-From/Reply-To/Return-Path, la chaîne `Received`, les domaines expéditeurs sosies ou
-récents, les URL, les pièces jointes et le contenu, extrait et enrichit les IOC,
+From/Reply-To/Return-Path, la chaîne `Received`, les domaines expéditeurs sosies,
+les URL, les pièces jointes et le contenu, extrait et enrichit les IOC,
 puis attribue un score au message et le relie à MITRE ATT&CK.
 
 > **Défensif et statique par conception.** PhishGuard n'envoie jamais d'e-mail,
@@ -38,13 +38,13 @@ puis attribue un score au message et le relie à MITRE ATT&CK.
 
 ```bash
 python -m pip install -r requirements.txt       # fonctionnalités de base
-# bibliothèques optionnelles d'inspection approfondie (vérif. DKIM, WHOIS, type de fichier, macros) :
+# bibliothèques optionnelles d'inspection approfondie (vérif. DKIM, type de fichier, macros) :
 python -m pip install -e ".[full]"
 cp .env.example .env                             # ajouter des clés d'API gratuites (optionnel)
 ```
 
 Les fonctionnalités de base marchent sans clé d'API et avec `--offline`. Les
-bibliothèques optionnelles (`dkimpy`, `python-whois`, `python-magic`, `oletools`)
+bibliothèques optionnelles (`dkimpy`, `python-magic`, `oletools`)
 activent des contrôles supplémentaires ; en leur absence, ces contrôles sont
 ignorés, pas mis en échec.
 
@@ -54,7 +54,7 @@ ignorés, pas mis en échec.
 python -m phishguard email samples/phishing/paypal_lookalike.eml
 python -m phishguard email samples/phishing/paypal_lookalike.eml --html report.html --siem
 python -m phishguard email samples/ --summary   # traiter un dossier en lot
-python -m phishguard email sample.eml --offline # aucun appel WHOIS / TI
+python -m phishguard email sample.eml --offline # aucun appel threat intelligence
 ```
 
 (Après `pip install -e .`, la commande plus courte `phishguard ...` fonctionne aussi.)
@@ -63,7 +63,7 @@ python -m phishguard email sample.eml --offline # aucun appel WHOIS / TI
 
 Résultats d'authentification · re-vérification DKIM · From/Reply-To/Return-Path ·
 usurpation du nom affiché · chaîne `Received` / IP d'origine · Message-ID ·
-âge du domaine · typosquatting · punycode · texte du lien vs href ·
+typosquatting · punycode · texte du lien vs href ·
 URL à IP brute / raccourcies · TLD à risque · mots-clés d'identifiants ·
 formulaires HTML · hash des pièces jointes · type réel du fichier · extensions
 dangereuses et doubles · macros Office · archives protégées par mot de passe ·

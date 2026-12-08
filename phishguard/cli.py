@@ -44,7 +44,7 @@ def email_cmd(
     output: Optional[Path] = typer.Option(None, "-o", "--output", help="Écrire le JSON dans ce fichier"),
     html: Optional[Path] = typer.Option(None, "--html", help="Générer un rapport HTML (fichier unique)"),
     siem: bool = typer.Option(False, "--siem", help="Ajouter une ligne d'alerte compacte pour Wazuh"),
-    offline: bool = typer.Option(False, "--offline", help="Aucun appel WHOIS / threat intelligence"),
+    offline: bool = typer.Option(False, "--offline", help="Aucun appel threat intelligence"),
     summary: bool = typer.Option(False, "--summary", help="Mode lot : afficher un tableau récapitulatif"),
 ):
     """Analyser un fichier .eml (ou un dossier) à la recherche d'indicateurs de phishing."""

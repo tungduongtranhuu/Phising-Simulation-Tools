@@ -18,7 +18,6 @@ email:
     no_auth: 25 # spf, dkim et dmarc tous none/absents (B2)
     replyto_differs: 15
     display_name_spoof: 20
-    domain_young: 20          # créé il y a < 30 jours
     lookalike_domain: 30      # typosquatting / punycode
     link_text_mismatch: 20
     url_ip_or_shortener: 10
@@ -30,5 +29,4 @@ email:
     financial_keywords: 5
     generic_greeting: 5
     keyword_cap: 15           # total max des groupes de mots-clés
-  domain_age_days: 30
 

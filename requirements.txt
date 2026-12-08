@@ -11,7 +11,6 @@ pytest>=9.0
 # Optional (install with:  pip install -e ".[full]")
 # Tool runs without them — related checks are skipped gracefully.
 # dkimpy>=1.1
-# python-whois>=0.9
 # python-magic-bin>=0.4   ; Windows
 # python-magic>=0.4       ; Linux/macOS (needs libmagic)
 # oletools>=0.60

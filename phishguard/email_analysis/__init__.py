@@ -19,7 +19,7 @@ def analyse_file(
     """Analyse one .eml file and return a scored report.
 
     ``enrich`` is an optional callable (from phishguard.intel) that takes IOCs
-    and returns extra Findings. ``allow_network`` gates WHOIS / TI.
+    and returns extra Findings. ``allow_network`` gates threat-intel lookups.
     """
     parsed = parse_file(path)
     report = EmailReport(file=Path(path).name)
@@ -35,10 +35,7 @@ def analyse_file(
     report.sender_ip = hmeta.get("sender_ip", "")
 
     # Sender domain analysis
-    sender_findings, _ = sender.analyse(
-        hmeta.get("from_name", ""), report.sender_domain, allow_network
-    )
-    report.findings += sender_findings
+    report.findings += sender.analyse(hmeta.get("from_name", ""), report.sender_domain)
 
     # URLs
     url_findings, found_urls = urls.analyse(parsed.text, parsed.html)

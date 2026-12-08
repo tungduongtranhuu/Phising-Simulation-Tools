@@ -22,8 +22,6 @@ def _weight_key(f: Finding) -> str | None:
         return "replyto_differs"
     if fid == "B4":
         return "display_name_spoof"
-    if fid == "B8":
-        return "domain_young"
     if fid in ("B9", "B10"):
         return "lookalike_domain"
     if fid == "B12":
@@ -52,7 +50,7 @@ _MITRE = {
     "B20": "T1566.001", "B21": "T1566.001", "B19": "T1566.001", "B22": "T1566.001",
     "B12": "T1566.002", "B13": "T1566.002", "B14": "T1566.002",
     "B16": "T1566.002", "B17": "T1566.002",
-    "B8": "T1583.001", "B9": "T1583.001", "B10": "T1583.001",
+    "B9": "T1583.001", "B10": "T1583.001",
 }
 
 def _severity_factor(sev: Severity) -> float:
