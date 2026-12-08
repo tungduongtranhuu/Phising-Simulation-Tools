@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+
 try:
     import tldextract
 
@@ -70,22 +71,4 @@ def levenshtein(a: str, b: str) -> int:
         prev = cur
     _LEV_CACHE[key] = prev[-1]
     return prev[-1]
-
-
-_ADDR_RE = re.compile(r"<([^>]+)>")
-
-
-def split_address(raw: str) -> tuple[str, str]:
-    """Split a header value like '"Name" <a@b.com>' into (display_name, email)."""
-    if not raw:
-        return "", ""
-    m = _ADDR_RE.search(raw)
-    if m:
-        email = m.group(1).strip()
-        name = raw[: m.start()].strip().strip('"').strip()
-        return name, email.lower()
-    raw = raw.strip()
-    if "@" in raw:
-        return "", raw.strip("<>").strip().lower()
-    return raw.strip('"'), ""
 

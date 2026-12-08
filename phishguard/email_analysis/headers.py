@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import re
+from email.utils import getaddresses
+import ipaddress
 
 from ..models import Finding, Severity
-from ..utils import registered_domain, split_address
+from ..utils import registered_domain
 from .parser import ParsedEmail
 
 _IP_RE = re.compile(r"[\[(]?((?:\d{1,3}\.){3}\d{1,3})[\])]?")
-_PRIVATE_PREFIXES = ("10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.19.",
-                     "172.2", "172.30.", "172.31.", "127.", "169.254.", "::1")
+
 
 _AUTH_SEVERITY = {
     # DMARC — checks From against SPF/DKIM; the deciding piece
@@ -62,10 +63,31 @@ def first_external_ip(parsed: ParsedEmail) -> str:
     for hop in reversed(received):
         for m in _IP_RE.finditer(hop):
             ip = m.group(1)
-            if not ip.startswith(_PRIVATE_PREFIXES):
-                return ip
+            try:
+                addr = ipaddress.ip_address(ip)
+                if addr.is_global and not addr.is_multicast:
+                    return ip
+            except ValueError:
+                continue
     return ""
 
+def _address(parsed: ParsedEmail, name: str) -> tuple[str, str, int, bool]:
+    """(nom affiché, adresse, nb d'adresses, en-tête malformé) via le parseur RFC 5322 de Python."""
+    if parsed.msg is None or parsed.msg[name] is None:
+        return "", "", 0, False
+    header = parsed.msg[name]
+    addrs = getattr(header, "addresses", None)
+    if addrs is not None:                               # From, Reply-To, To…
+        valid = [a for a in addrs if a.addr_spec and "@" in a.addr_spec]
+        malformed = bool(header.defects) or len(valid) != len(addrs)
+        if not valid:
+            return "", "", 0, True
+        a = valid[0]
+        return str(a.display_name), a.addr_spec.lower(), len(valid), malformed
+    pairs = [(n, a) for n, a in getaddresses([str(header)]) if "@" in a]   # Return-Path
+    if not pairs:
+        return "", "", 0, False
+    return pairs[0][0], pairs[0][1].lower(), len(pairs), False
 
 def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], dict]:
     findings: list[Finding] = []
@@ -103,16 +125,24 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
             )
         )
     # B3 / B4 — From vs Reply-To vs Return-Path
-    from_name, from_addr = split_address(parsed.header("from"))
-    _, reply_to_addr = split_address(parsed.header("reply-to"))
-    _, return_path = split_address(parsed.header("return-path"))
+    from_name, from_addr, from_count, from_malformed = _address(parsed, "from")
+    _, reply_to_addr, _, _ = _address(parsed, "reply-to")
+    _, return_path, _, _ = _address(parsed, "return-path")
     from_dom = registered_domain(from_addr)
     meta["from_name"] = from_name
     meta["from_addr"] = from_addr
     meta["reply_to_addr"] = reply_to_addr
     meta["return_path"] = return_path
     meta["from_domain"] = from_dom
-
+    meta["from_malformed"] = from_malformed
+    if from_malformed or from_count > 1:
+        findings.append(
+            Finding(
+                "B4", "En-tête From malformé ou à adresses multiples", Severity.MEDIUM,
+                detail=f"From brut : {parsed.header('from')!r}",
+                recommendation="Un expéditeur légitime produit un From conforme ; technique fréquente pour tromper les clients de messagerie.",
+            )
+        )
     if reply_to_addr and registered_domain(reply_to_addr) != from_dom:
         findings.append(
             Finding(

@@ -2,19 +2,10 @@ from pathlib import Path
 
 from phishguard.email_analysis.parser import parse_file
 from phishguard.email_analysis import headers
-from phishguard.utils import split_address
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples test"
-INVOICE = SAMPLES / "real email" / "remerciement_ctf.eml"
+INVOICE = SAMPLES / "real email" / "restaurant-insa.eml"
 
-
-def test_split_address():
-    p = parse_file(INVOICE)
-    result = split_address(p.header("from"))
-    print("from:", result)
-
-    result = split_address(p.header("reply-to"))
-    print("reply-to:", result)
 
 
 def test_parse_auth_results():
@@ -44,8 +35,7 @@ def test_attachment():
 if __name__ == "__main__":
     for t in (#test_parse_auth_results,
               #test_first_external_ip, 
-              analyse_email,
-              #test_split_address, 
+              analyse_email, 
               #test_attachment
               ):
         print(f"\n=== {t.__name__} ===")
