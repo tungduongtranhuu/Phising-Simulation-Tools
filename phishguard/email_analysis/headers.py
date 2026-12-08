@@ -73,7 +73,7 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
 
     # B1 — authentication results
     arc = parse_arc_results(parsed)
-    for mech, label in (("spf", "SPF"), ("dkim", "DKIM"), ("dmarc", "DMARC")):
+    for mech, label, fid in (("spf", "SPF", "B1"), ("dkim", "DKIM", "B1"), ("dmarc", "DMARC", "B1")):
         verdict = auth.get(mech, "")
         sev = _AUTH_SEVERITY.get((mech, verdict))
         if sev is None:
@@ -85,12 +85,23 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
             detail += " ARC (i=1) indique pass : forwarding."
         findings.append(
             Finding(
-                f"B1 {mech}", f"{label} non validé ({verdict})", sev,
+                f"{fid}", f"{label} {verdict}", sev,
                 detail=detail,
                 recommendation="Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur.",
             )
         )
-
+    # B2 — aucune authentification : spf, dkim et dmarc tous absents/none
+    _NO_AUTH = ("", "none", "neutral")
+    has_auth_header = bool(parsed.all_headers("Authentication-Results"))
+    if has_auth_header and all(auth.get(m, "") in _NO_AUTH for m in ("spf", "dkim", "dmarc")):
+        findings.append(
+            Finding(
+                "B2", "Aucune authentification (SPF, DKIM et DMARC absents)", Severity.HIGH,
+                detail=f"spf={auth.get('spf') or '-'} dkim={auth.get('dkim') or '-'} "
+                       f"dmarc={auth.get('dmarc') or '-'} — le domaine expéditeur n'est authentifié par aucun mécanisme.",
+                recommendation="Un expéditeur légitime (banque, marque, administration) signe toujours ses e-mails ; traiter comme suspect.",
+            )
+        )
     # B3 / B4 — From vs Reply-To vs Return-Path
     from_name, from_addr = split_address(parsed.header("from"))
     _, reply_to_addr = split_address(parsed.header("reply-to"))

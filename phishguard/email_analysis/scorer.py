@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..config import email_thresholds, email_weights
+from ..config import email_thresholds, email_weights, scoring
 from ..models import EmailReport, Finding, Severity
 
 
@@ -10,12 +10,14 @@ def _weight_key(f: Finding) -> str | None:
     t = f.title.lower()
     fid = f.id
     if fid == "B1":
-        if t.startswith("dmarc"):
-            return "dmarc_fail"
-        if t.startswith("spf"):
-            return "spf_fail"
-        if t.startswith("dkim"):
-            return "dkim_fail"
+        if "dmarc" in t:
+            return "dmarc"
+        if "spf" in t:
+            return "spf"
+        if "dkim" in t:
+            return "dkim"
+    if fid == "B2":
+        return "no_auth"
     if fid == "B3":
         return "replyto_differs"
     if fid == "B4":
@@ -53,6 +55,9 @@ _MITRE = {
     "B8": "T1583.001", "B9": "T1583.001", "B10": "T1583.001",
 }
 
+def _severity_factor(sev: Severity) -> float:
+    cfg = scoring().get("email", {}).get("auth_severity_factor", {}) or {}
+    return float(cfg.get(sev.value, 1.0))
 
 def score(report: EmailReport) -> EmailReport:
     weights = email_weights()
@@ -73,6 +78,8 @@ def score(report: EmailReport) -> EmailReport:
                 f.points = allowed
                 total += allowed
             else:
+                if key in ("spf", "dkim", "dmarc"):
+                    pts = round(pts * _severity_factor(f.severity))
                 f.points = pts
                 total += pts
         if f.id in _MITRE:
