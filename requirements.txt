@@ -7,7 +7,7 @@ requests>=2.31
 pyyaml>=6.0
 python-dotenv>=1.0
 jinja2>=3.1
-
+pytest>=9.0
 # Optional (install with:  pip install -e ".[full]")
 # Tool runs without them — related checks are skipped gracefully.
 # dkimpy>=1.1

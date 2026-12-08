@@ -88,17 +88,3 @@ def _safe_body(part) -> str:
         return payload.decode(charset, "replace")
     except LookupError:
         return payload.decode("utf-8", "replace")
-
-
-if __name__ == "__main__":
-    import sys
-
-    p = parse_file(sys.argv[1])
-    print("path:", p.path)
-    print("raw:", len(p.raw), "bytes")
-    #print("headers:", [key for key,value in p.headers.items()])
-    print("dkim:", p.header("dkim-signature"))
-    print("text:", len(p.text), "characters")
-    print("html:", len(p.html), "words")
-    for att in p.attachments:
-        print("Attachment:", att.filename, att.content_type, att.size, "bytes")
