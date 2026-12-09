@@ -22,6 +22,8 @@ def _weight_key(f: Finding) -> str | None:
         return "replyto_differs"
     if fid == "B4":
         return "display_name_spoof"
+    if fid == "B6":
+        return "malformed_from"
     if fid in ("B9", "B10"):
         return "lookalike_domain"
     if fid == "B11":
@@ -29,7 +31,7 @@ def _weight_key(f: Finding) -> str | None:
     if fid == "B12":
         return "link_text_mismatch"
     if fid == "B13":
-        return "url_ip_or_shortener"
+        return "url_shortener"
     if fid in ("B20", "B21", "B19"):
         return "dangerous_attachment"
     if fid == "VT":
@@ -47,10 +49,21 @@ def _weight_key(f: Finding) -> str | None:
 
 # finding id -> MITRE technique
 _MITRE = {
-    "B20": "T1566.001", "B21": "T1566.001", "B19": "T1566.001",
-    "B12": "T1566.002", "B13": "T1566.002",
-    "B9": "T1583.001", "B10": "T1583.001",
+    "B1": ("T1684.002",),                       # Email Spoofing
+    "B2": ("T1684.002",),
+    "B3": ("T1684.002",),
+    "B4": ("T1684.001",),                       # Impersonation
+    "B9": ("T1583.001",),                       # Acquire Infrastructure: Domains
+    "B10": ("T1583.001",),
+    "B11": ("T1583.006", "T1566.002"),          # Web Services + Spearphishing Link
+    "B12": ("T1566.002",),                      # Spearphishing Link
+    "B13": ("T1566.002",),
+    "B19": ("T1036.008", "T1566.001"),          # Masquerade File Type + Attachment
+    "B20": ("T1566.001", "T1204.002"),          # Attachment + User Execution: Malicious File
+    "B21": ("T1036.007", "T1566.001"),          # Double File Extension + Attachment
+    # B5, B24-B26, VT, ABUSE: no technique (IOC / too weak / enrichment)
 }
+
 
 def _severity_factor(sev: Severity) -> float:
     cfg = scoring().get("email", {}).get("auth_severity_factor", {}) or {}
@@ -79,8 +92,8 @@ def score(report: EmailReport) -> EmailReport:
                     pts = round(pts * _severity_factor(f.severity))
                 f.points = pts
                 total += pts
-        if f.id in _MITRE:
-            mitre.add(_MITRE[f.id])
+        if f.points > 0:
+            mitre.update(_MITRE.get(f.id, ()))
 
     report.score = total
     if total >= thresholds.get("phishing", 60):

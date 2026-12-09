@@ -7,11 +7,7 @@ import requests
 _BASE = "https://www.virustotal.com/api/v3"
 
 
-def lookup_hash(sha256: str, api_key: str, cache) -> dict | None:
-    key = f"vt:hash:{sha256}"
-    cached = cache.get(key)
-    if cached is not None:
-        return cached
+def lookup_hash(sha256: str, api_key: str) -> dict | None:
     try:
         r = requests.get(
             f"{_BASE}/files/{sha256}",
@@ -30,5 +26,4 @@ def lookup_hash(sha256: str, api_key: str, cache) -> dict | None:
             return None
     except Exception:
         return None
-    cache.set(key, result)
     return result

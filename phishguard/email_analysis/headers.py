@@ -124,7 +124,7 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
                 recommendation="Un expéditeur légitime (banque, marque, administration) signe toujours ses e-mails ; traiter comme suspect.",
             )
         )
-    # B3 / B4 — From vs Reply-To vs Return-Path
+    # B3 / B6 — From vs Reply-To vs Return-Path, malformed From
     from_name, from_addr, from_count, from_malformed = _address(parsed, "from")
     _, reply_to_addr, _, _ = _address(parsed, "reply-to")
     _, return_path, _, _ = _address(parsed, "return-path")
@@ -138,7 +138,7 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
     if from_malformed or from_count > 1:
         findings.append(
             Finding(
-                "B4", "En-tête From malformé ou à adresses multiples", Severity.MEDIUM,
+                "B6", "En-tête From malformé ou à adresses multiples", Severity.MEDIUM,
                 detail=f"From brut : {parsed.header('from')!r}",
                 recommendation="Un expéditeur légitime produit un From conforme ; technique fréquente pour tromper les clients de messagerie.",
             )

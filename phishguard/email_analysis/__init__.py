@@ -1,4 +1,4 @@
-"""Email analysis orchestrator (Module B)."""
+"""Email analysis orchestrator"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def analyse_file(
     path: str | Path,
     *,
     allow_network: bool = True,
-    enrich=None,
+    enrich=None, #Hàm này nhận IOC và trả về thêm các Finding (VT, ABUSE…). Nếu là None thì không tra threat intel.
 ) -> EmailReport:
     """Analyse one .eml file and return a scored report.
 
@@ -57,7 +57,7 @@ def analyse_file(
         hashes=hashes,
     )
 
-    # Threat-intel enrichment (optional, networked, cached)
+    # Threat-intel enrichment (optional, networked)
     if enrich is not None and allow_network:
         try:
             report.findings += enrich(report.iocs)

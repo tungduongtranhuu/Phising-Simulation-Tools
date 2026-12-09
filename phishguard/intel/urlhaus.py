@@ -7,11 +7,7 @@ import requests
 _URL = "https://urlhaus-api.abuse.ch/v1/url/"
 
 
-def lookup_url(url: str, api_key: str, cache) -> dict | None:
-    key = f"urlhaus:{url}"
-    cached = cache.get(key)
-    if cached is not None:
-        return cached
+def lookup_url(url: str, api_key: str) -> dict | None:
     headers = {"Auth-Key": api_key} if api_key else {}
     try:
         r = requests.post(_URL, data={"url": url}, headers=headers, timeout=10)
@@ -25,5 +21,4 @@ def lookup_url(url: str, api_key: str, cache) -> dict | None:
         }
     except Exception:
         return None
-    cache.set(key, result)
     return result

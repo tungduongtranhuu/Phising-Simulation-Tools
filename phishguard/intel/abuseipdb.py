@@ -7,11 +7,7 @@ import requests
 _URL = "https://api.abuseipdb.com/api/v2/check"
 
 
-def lookup_ip(ip: str, api_key: str, cache) -> dict | None:
-    key = f"abuse:{ip}"
-    cached = cache.get(key)
-    if cached is not None:
-        return cached
+def lookup_ip(ip: str, api_key: str) -> dict | None:
     try:
         r = requests.get(
             _URL,
@@ -29,5 +25,4 @@ def lookup_ip(ip: str, api_key: str, cache) -> dict | None:
         }
     except Exception:
         return None
-    cache.set(key, result)
     return result

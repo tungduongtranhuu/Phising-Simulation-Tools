@@ -11,7 +11,6 @@ import os
 
 from ..models import Finding, IOCs, Severity
 from . import abuseipdb, urlhaus, virustotal
-from .cache import Cache
 
 try:
     import requests  # noqa: F401  (presence check)
@@ -32,14 +31,12 @@ def build_enricher(offline: bool = False):
     if not any((vt_key, abuse_key, urlhaus_key)):
         return None
 
-    cache = Cache()
-
     def enrich(iocs: IOCs) -> list[Finding]:
         findings: list[Finding] = []
 
         if vt_key:
             for h in iocs.hashes:
-                res = virustotal.lookup_hash(h, vt_key, cache)
+                res = virustotal.lookup_hash(h, vt_key)
                 if res and res.get("found") and res.get("malicious", 0) >= 3:
                     findings.append(
                         Finding(
@@ -51,7 +48,7 @@ def build_enricher(offline: bool = False):
 
         if abuse_key:
             for ip in iocs.ips:
-                res = abuseipdb.lookup_ip(ip, abuse_key, cache)
+                res = abuseipdb.lookup_ip(ip, abuse_key)
                 if res and res.get("score", 0) > 50:
                     findings.append(
                         Finding(
@@ -64,7 +61,7 @@ def build_enricher(offline: bool = False):
 
         if urlhaus_key or True:  # URLhaus works without a key for lookups
             for url in iocs.urls[:10]:
-                res = urlhaus.lookup_url(url, urlhaus_key, cache)
+                res = urlhaus.lookup_url(url, urlhaus_key)
                 if res and res.get("listed"):
                     findings.append(
                         Finding(
