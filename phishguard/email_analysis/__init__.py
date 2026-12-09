@@ -14,7 +14,7 @@ def analyse_file(
     path: str | Path,
     *,
     allow_network: bool = True,
-    enrich=None, #Hàm này nhận IOC và trả về thêm các Finding (VT, ABUSE…). Nếu là None thì không tra threat intel.
+    enrich=None, # Takes the IOCs and returns extra Findings (VT, ABUSEIPDB, URLHAUS). None = no threat-intel lookup.
 ) -> EmailReport:
     """Analyse one .eml file and return a scored report.
 

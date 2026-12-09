@@ -7,5 +7,5 @@ print(scoring.cache_info())
 
 data = scoring()
 print("data:", data)
-#assert data, "scoring.yaml rỗng hoặc không đọc được"
+#assert data, "scoring.yaml is empty or unreadable"
 print("email_weights():", email_weights())

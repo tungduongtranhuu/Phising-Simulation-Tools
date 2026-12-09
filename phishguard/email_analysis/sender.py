@@ -11,7 +11,7 @@ from ..utils import levenshtein, registered_domain
 
 
 def _words(text: str) -> str:
-    """'Crédit-Agricole Sécurité' -> 'credit agricole securite' (sans accents, minuscules)."""
+    """'Crédit-Agricole Sécurité' -> 'credit agricole securite' (no accents, lowercase)."""
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c)).lower()
     return " ".join(re.findall(r"[a-z0-9]+", text))
@@ -33,7 +33,7 @@ def _brand_map() -> tuple[dict[str, dict], int]:
 
 
 def _is_official(domain: str, b: dict) -> bool:
-    """Domaine d'envoi officiel. Les mailbox_domains (gmail.com…) ne comptent PAS."""
+    """Official sending domain. The mailbox_domains (gmail.com…) do NOT count."""
     if domain in b["domains"]:
         return True
     return b["any_tld"] and domain.split(".")[0] in {d.split(".")[0] for d in b["domains"]}
@@ -43,12 +43,12 @@ _EMAIL_IN_NAME = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
 
 
 def check_display_name(from_name: str, from_domain: str) -> list[Finding]:
-    """B4 — le nom affiché ne correspond pas au domaine réel de l'expéditeur."""
+    """B4 — the display name does not match the real sender domain."""
     if not from_name or not from_domain:
         return []
     findings: list[Finding] = []
 
-    # Adresse e-mail dans le nom affiché : "service@paypal.com" <x@evil.xyz>
+    # E-mail address inside the display name: "service@paypal.com" <x@evil.xyz>
     m = _EMAIL_IN_NAME.search(unicodedata.normalize("NFKC", from_name))
     if m and registered_domain(m.group(1)) != from_domain:
         findings.append(
@@ -59,7 +59,7 @@ def check_display_name(from_name: str, from_domain: str) -> list[Finding]:
             )
         )
 
-    # Nom de marque (mot entier) dans le nom affiché, domaine non officiel
+    # Brand name (whole word) in the display name, non-official domain
     name = f" {_words(from_name)} "
     brand_map, _ = _brand_map()
     for brand, b in brand_map.items():
@@ -75,7 +75,7 @@ def check_display_name(from_name: str, from_domain: str) -> list[Finding]:
     return findings
 
 
-# Homoglyphes courants : chiffres/lettres qui se ressemblent
+# Common homoglyphs: digits/letters that look alike
 _HOMOGLYPHS = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t"})
 
 
@@ -85,7 +85,7 @@ def _deconfuse(core: str) -> str:
 
 
 def check_lookalike(domain: str) -> list[Finding]:
-    """B9/B10 — domaine qui imite une marque (homoglyphes, combosquatting, faute de frappe)."""
+    """B9/B10 — domain imitating a brand (homoglyphs, combosquatting, typo)."""
     findings: list[Finding] = []
     if not domain:
         return findings
@@ -101,7 +101,7 @@ def check_lookalike(domain: str) -> list[Finding]:
 
     brand_map, max_dist = _brand_map()
     all_legit = [b["domains"] | b["mailbox"] for b in brand_map.values()]
-    # domaine officiel d'une marque QUELCONQUE -> jamais un sosie
+    # official domain of ANY brand -> never a lookalike
     if any(domain in legit for legit in all_legit):
         return findings
 
@@ -113,12 +113,18 @@ def check_lookalike(domain: str) -> list[Finding]:
         for legit in legit_domains:
             brand = legit.split(".")[0]
             if len(brand) < 4:
-                continue  # ups, caf, mac… : trop courts, trop de faux positifs
+                continue  # ups, caf, mac…: too short, too many false positives
             if clean == brand:
                 reason = "caractères ressemblants (homoglyphes)"
             elif brand in tokens or core.startswith(brand) or (len(brand) >= 6 and brand in core):
                 reason = "nom de marque combiné à d'autres mots"
-            elif len(brand) >= 5 and 0 < levenshtein(clean, brand) <= max_dist:
+            # short brands (< 7 chars): only a single substituted char ("paypai"), since
+            # one added/removed char matches ordinary words ("cloud" vs "icloud")
+            elif (
+                len(brand) >= 5
+                and 0 < (dist := levenshtein(clean, brand)) <= max_dist
+                and (len(brand) >= 7 or (len(clean) == len(brand) and dist == 1))
+            ):
                 reason = "faute de frappe"
             else:
                 continue

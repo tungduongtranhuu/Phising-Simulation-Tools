@@ -72,7 +72,7 @@ def first_external_ip(parsed: ParsedEmail) -> str:
     return ""
 
 def _address(parsed: ParsedEmail, name: str) -> tuple[str, str, int, bool]:
-    """(nom affiché, adresse, nb d'adresses, en-tête malformé) via le parseur RFC 5322 de Python."""
+    """(display name, address, number of addresses, malformed header) via Python's RFC 5322 parser."""
     if parsed.msg is None or parsed.msg[name] is None:
         return "", "", 0, False
     header = parsed.msg[name]
@@ -112,7 +112,7 @@ def analyse(parsed: ParsedEmail, auth: dict[str, str]) -> tuple[list[Finding], d
                 recommendation="Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur.",
             )
         )
-    # B2 — aucune authentification : spf, dkim et dmarc tous absents/none
+    # B2 — no authentication: spf, dkim and dmarc all missing/none
     _NO_AUTH = ("", "none", "neutral")
     has_auth_header = bool(parsed.all_headers("Authentication-Results"))
     if has_auth_header and all(auth.get(m, "") in _NO_AUTH for m in ("spf", "dkim", "dmarc")):

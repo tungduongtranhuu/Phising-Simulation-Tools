@@ -41,12 +41,12 @@ class Finding:
 
 @dataclass
 class IOCs:
-    urls: list[str] = field(default_factory=list) #mọi urls được tìm thấy trong email
-    ips: list[str] = field(default_factory=list) #IP source của email
-    domains: list[str] = field(default_factory=list) #domain của sender, domain của các urls được tìm thấy trong email
-    hashes: list[str] = field(default_factory=list) #SHA256 hashes của các file đính kèm trong email
+    urls: list[str] = field(default_factory=list) # every URL found in the e-mail
+    ips: list[str] = field(default_factory=list) # source IP of the e-mail
+    domains: list[str] = field(default_factory=list) # registered domains of the URLs found in the e-mail
+    hashes: list[str] = field(default_factory=list) # SHA256 hashes of the e-mail attachments
 
-    #chuyển dataclass thành dict
+    # convert the dataclass to a dict
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
 

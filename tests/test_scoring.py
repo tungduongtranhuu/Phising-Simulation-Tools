@@ -35,7 +35,7 @@ from phishguard.email_analysis import headers
 
 
 def test_auth_title_matches_scorer():
-    # Dùng đúng format title mà headers.py sinh ra
+    # Same title format as the one headers.py produces
     for label, key in (("SPF", "spf_fail"), ("DKIM", "dkim_fail"), ("DMARC", "dmarc_fail")):
         f = Finding("B1", f"{label} fail", Severity.HIGH)
         assert email_scorer._weight_key(f) == key
@@ -45,7 +45,7 @@ def test_auth_severity_factor():
     r = EmailReport()
     r.findings = [
         Finding("B1", "DKIM none", Severity.INFO),
-        Finding("B1", "DMARC fail", Severity.LOW),   # bị hạ do ARC
+        Finding("B1", "DMARC fail", Severity.LOW),   # downgraded because of ARC
         Finding("B1", "SPF fail", Severity.MEDIUM),
     ]
     email_scorer.score(r)

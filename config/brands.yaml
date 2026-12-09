@@ -1,18 +1,18 @@
-# Marques fréquemment usurpées.
-#   names           : termes cherchés (mot entier, sans accents) dans le nom affiché
-#                     (défaut : la clé, "-" remplacé par une espace)
+# Frequently impersonated brands.
+#   names           : terms searched (whole word, no accents) in the display name
+#                     (default: the key, with "-" replaced by a space)
 #   domains         : domaines d'ENVOI officiels (eTLD+1)
-#   mailbox_domains : boîtes mail que n'importe qui peut créer (gmail.com, laposte.net…)
-#                     -> pas des sosies (B9), mais n'authentifient PAS la marque (B4)
-#                     Un domaine présent dans les DEUX listes (orange.fr, free.fr) reste
-#                     officiel pour sa propre marque.
-#   any_tld         : true -> <nom>.<n'importe quel TLD> est officiel (google.fr, google.de…)
-#   generic         : true -> nom = mot courant ; seuls les `names` explicites sont cherchés
+#   mailbox_domains : mailboxes anyone can create (gmail.com, laposte.net…)
+#                     -> not lookalikes (B9), but they do NOT authenticate the brand (B4)
+#                     A domain present in BOTH lists (orange.fr, free.fr) stays
+#                     official for its own brand.
+#   any_tld         : true -> <name>.<any TLD> is official (google.fr, google.de…)
+#   generic         : true -> the name is a common word; only the explicit `names` are searched
 #
-# Astuce : "Booking.com" est normalisé en "booking com", "Disney+" en "disney".
+# Tip: "Booking.com" is normalised to "booking com", "Disney+" to "disney".
 brands:
 
-  # ── Tech / cloud / messagerie ─────────────────────────────────────────────
+  # ── Tech / cloud / e-mail ─────────────────────────────────────────────────
   microsoft:
     names: [microsoft, office 365, microsoft 365, outlook, onedrive, sharepoint, microsoft teams]
     domains: [microsoft.com, microsoftonline.com, office.com, office365.com, sharepointonline.com]
@@ -51,7 +51,7 @@ brands:
   github:
     domains: [github.com]
 
-  # ── Réseaux sociaux / messageries ─────────────────────────────────────────
+  # ── Social networks / messaging ───────────────────────────────────────────
   facebook:
     names: [facebook, meta business, messenger]
     domains: [facebook.com, facebookmail.com, meta.com]
@@ -73,7 +73,7 @@ brands:
   discord:
     domains: [discord.com]
 
-  # ── Streaming / jeux ──────────────────────────────────────────────────────
+  # ── Streaming / games ─────────────────────────────────────────────────────
   netflix:
     domains: [netflix.com]
   spotify:
@@ -94,7 +94,7 @@ brands:
   roblox:
     domains: [roblox.com]
 
-  # ── E-commerce / petites annonces ─────────────────────────────────────────
+  # ── E-commerce / classified ads ───────────────────────────────────────────
   amazon:
     names: [amazon, prime video, amazon prime]
     domains: [amazon.com, amazon.fr, amazon.de, amazon.co.uk, amazon.es, amazon.it, amazon.ca]
@@ -123,7 +123,7 @@ brands:
   carrefour:
     domains: [carrefour.fr, carrefour.com]
 
-  # ── Voyage / transport ────────────────────────────────────────────────────
+  # ── Travel / transport ────────────────────────────────────────────────────
   booking:
     names: [booking com]
     domains: [booking.com]
@@ -140,7 +140,7 @@ brands:
     names: [uber, uber eats]
     domains: [uber.com]
 
-  # ── Livraison ─────────────────────────────────────────────────────────────
+  # ── Delivery ──────────────────────────────────────────────────────────────
   dhl:
     domains: [dhl.com, dhl.fr, dhl.de]
   fedex:
@@ -161,7 +161,7 @@ brands:
     names: [mondial relay]
     domains: [mondialrelay.fr, mondialrelay.com]
 
-  # ── Administration française ──────────────────────────────────────────────
+  # ── French administration ─────────────────────────────────────────────────
   impots:
     names: [impots, impot, dgfip, finances publiques]
     domains: [impots.gouv.fr, finances.gouv.fr]
@@ -190,7 +190,7 @@ brands:
   urssaf:
     domains: [urssaf.fr]
 
-  # ── Banques françaises / néobanques ───────────────────────────────────────
+  # ── French banks / neobanks ───────────────────────────────────────────────
   credit-agricole:
     names: [credit agricole]
     domains: [credit-agricole.fr, credit-agricole.com]
@@ -235,7 +235,7 @@ brands:
     domains: [lydia-app.com]
     generic: true
 
-  # ── Paiement / transfert ──────────────────────────────────────────────────
+  # ── Payment / money transfer ──────────────────────────────────────────────
   paypal:
     domains: [paypal.com, paypal.fr, paypal.me]
   visa:
@@ -263,11 +263,11 @@ brands:
   metamask:
     domains: [metamask.io]
 
-  # ── Télécom / énergie ─────────────────────────────────────────────────────
+  # ── Telecom / energy ──────────────────────────────────────────────────────
   orange:
     names: [orange assistance, service client orange]
     domains: [orange.com, orange.fr]
-    mailbox_domains: [orange.fr, wanadoo.fr]   # orange.fr : officiel ET boîtes clients
+    mailbox_domains: [orange.fr, wanadoo.fr]   # orange.fr: official AND customer mailboxes
     generic: true
   sosh:
     domains: [sosh.fr]
@@ -290,5 +290,5 @@ brands:
     names: [totalenergies, total energies]
     domains: [totalenergies.fr, totalenergies.com]
 
-# Distance de Levenshtein max. par rapport à une racine de marque pour signaler un sosie.
+# Max. Levenshtein distance to a brand root for flagging a lookalike.
 max_distance: 1

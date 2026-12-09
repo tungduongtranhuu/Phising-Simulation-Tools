@@ -1,8 +1,8 @@
-"""Teste les 3 clés d'API (VirusTotal, AbuseIPDB, URLhaus) directement sur un .eml.
+"""Test the 3 API keys (VirusTotal, AbuseIPDB, URLhaus) directly on an .eml file.
 
-Pour chaque IOC de l'e-mail (hash des pièces jointes, IP expéditrice, URL), le script
-appelle l'API et affiche le code HTTP : on voit ainsi si la clé est acceptée.
-Pas de cache : chaque appel part vraiment vers le serveur.
+For each IOC of the e-mail (attachment hashes, sending IP, URLs), the script calls
+the API and prints the HTTP status, so you can see whether the key is accepted.
+No cache: every call really goes to the server.
 
 Usage :
     python3 tests/test_intel.py "samples test/phishing/sample-1000.eml"
@@ -48,7 +48,7 @@ def main() -> int:
         print(__doc__)
         return 1
 
-    # IOC de l'e-mail
+    # IOCs of the e-mail
     email = parse_file(sys.argv[1])
     _, hashes = attachments.analyse(email.attachments)
     _, meta = headers.analyse(email, headers.parse_auth_results(email))
@@ -57,13 +57,13 @@ def main() -> int:
     ip = meta.get("sender_ip", "")
     print(f"{Path(sys.argv[1]).name} : {len(hashes)} hash, IP={ip or '∅'}, {len(found)} URL")
 
-    # VirusTotal — hash des pièces jointes
+    # VirusTotal — attachment hashes
     title("VirusTotal (hash)")
     if not VT_KEY:
         print("pas de clé VT_API_KEY")
     elif not hashes:
         print("aucune pièce jointe -> pas d'appel")
-    for i, h in enumerate(hashes[:4]):                 # limite gratuite : 4 requêtes/minute
+    for i, h in enumerate(hashes[:4]):                 # free tier limit: 4 requests/minute
         if i:
             time.sleep(15)
         r = requests.get(f"https://www.virustotal.com/api/v3/files/{h}",
@@ -73,7 +73,7 @@ def main() -> int:
             s = r.json()["data"]["attributes"]["last_analysis_stats"]
             print(f"   malicious={s.get('malicious')} suspicious={s.get('suspicious')}")
 
-    # AbuseIPDB — IP expéditrice
+    # AbuseIPDB — sending IP
     title("AbuseIPDB (IP)")
     if not ABUSE_KEY:
         print("pas de clé ABUSEIPDB_API_KEY")
@@ -89,7 +89,7 @@ def main() -> int:
             print(f"   score={d.get('abuseConfidenceScore')} pays={d.get('countryCode')} isp={d.get('isp')}")
             print(f"   quota restant : {r.headers.get('X-RateLimit-Remaining')}/{r.headers.get('X-RateLimit-Limit')}")
 
-    # URLhaus — URL de l'e-mail
+    # URLhaus — URLs of the e-mail
     title("URLhaus (URL)")
     if not found:
         print("aucune URL -> pas d'appel")

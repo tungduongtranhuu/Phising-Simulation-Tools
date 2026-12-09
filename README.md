@@ -1,5 +1,9 @@
 # PhishGuard
 
+<p align="center">
+  <img src="assets/logo.png" alt="PhishGuard logo" width="180">
+</p>
+
 **Analyse statique d'e-mails de phishing — un outil CLI défensif (blue team).**
 
 PhishGuard répond à la question qu'un analyste SOC se pose chaque jour : **ce `.eml`
@@ -168,6 +172,25 @@ Les pondérations, mots-clés, marques et listes d'URL suspectes se trouvent dan
 `T1566.001` Spearphishing Attachment · `T1566.002` Spearphishing Link ·
 `T1583.001` Acquire Infrastructure: Domains.
 
+## Échantillons de test
+
+Les e-mails de test sont rangés dans `samples test/` (dossier ignoré par git, non publié) :
+
+| Dossier | Contenu | Source |
+|---|---|---|
+| `phishing/` | 20 e-mails de phishing **réels** (`sample-<n>.eml`) | corpus public [phishing_pot](https://github.com/rf-peixoto/phishing_pot) de rf-peixoto |
+| `real/` | e-mails légitimes reçus dans ma propre boîte de réception | boîte mail personnelle (jamais publiés) |
+
+
+Les échantillons de phishing proviennent du dépôt **phishing_pot**
+(<https://github.com/rf-peixoto/phishing_pot>), une collection d'e-mails de phishing
+réels destinée aux chercheurs et aux développeurs de règles de détection. Ce corpus est
+distribué sous licence **CC BY-NC 4.0** (attribution, usage non commercial) : les
+fichiers sont utilisés ici uniquement pour tester PhishGuard et gardent leur nom
+d'origine (`sample-<n>.eml`), ce qui permet de retrouver chacun d'eux dans le dépôt
+source. Ces e-mails contiennent de vrais liens malveillants : analyse statique
+uniquement, n'ouvrez jamais leurs liens ni leurs pièces jointes.
+
 ## Évaluation (suivi des faux positifs)
 
 Testez toujours aussi sur des e-mails **légitimes**, afin de pouvoir annoncer un taux
@@ -175,10 +198,22 @@ de faux positifs (une question que les recruteurs adorent).
 
 | Jeu de données | E-mails | Corrects | Faux positifs | Faux négatifs |
 |----------------|---------|----------|---------------|---------------|
-| Phishing       | …       | …        | –             | …             |
-| Légitimes      | …       | –        | …             | –             |
+| Phishing       | 20      | 13       | –             | 7             |
+| Légitimes      | 11      | 11       | 0             | –             |
 
-À compléter après avoir lancé l'outil sur votre corpus d'échantillons.
+**Analyse** (mode `--offline`, seuils 30 / 60, un e-mail « suspect » ou « phishing » compte comme détecté) :
+
+- **Taux de détection : 65 %** (13/20). 5 e-mails classés phishing, 8 suspects.
+- **Faux négatifs : 35 %** (7/20). Trois obtiennent 0 point (aucune règle ne voit
+  d'indice), les quatre autres restent sous le seuil de 30 (de 6 à 21 points), avec
+  seulement des indices faibles (authentification, Reply-To, mots-clés).
+- **Faux positifs : 0 %** (0/11), soit une spécificité de 100 %. Le seul faux positif
+  initial (9,1 %) venait de B9 « faute de frappe » : un lien vers un domaine légitime à
+  une seule lettre d'écart d'`icloud` était pris pour un sosie d'`icloud.com`. Pour les marques
+  de moins de 7 lettres, B9 n'accepte plus qu'**une lettre remplacée** (`paypai`,
+  `amazom`), et plus une lettre ajoutée ou retirée. Aucune détection de phishing perdue.
+- **Exactitude globale : 77,4 %** (24/31).
+
 
 ## Tests
 

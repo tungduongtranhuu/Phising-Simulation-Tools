@@ -23,8 +23,7 @@ test_config.py
 # Tool output
 /var/log/phishguard/
 alerts.json
-report.html
-report.json
+
 
 # Personal / sensitive test data — do NOT commit real personal emails.
 # Synthetic examples prefixed with example_ are allowed.
