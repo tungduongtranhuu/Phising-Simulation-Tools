@@ -6,7 +6,6 @@ tldextract>=5.1
 requests>=2.31
 pyyaml>=6.0
 python-dotenv>=1.0
-jinja2>=3.1
 # B19 (real file type). Linux needs the system libmagic (apt install libmagic1),
 # macOS: brew install libmagic. The Windows wheel bundles it.
 python-magic-bin>=0.4; sys_platform == "win32"

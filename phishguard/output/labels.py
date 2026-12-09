@@ -1,7 +1,7 @@
 """French display labels for verdicts and severities.
 
 Internal values (``phishing``, ``suspicious``, ``clean``, ``high``…) stay in
-English because they are part of the JSON / Wazuh contract; only what humans
+English because they are part of the JSON output; only what humans
 read is translated.
 """
 

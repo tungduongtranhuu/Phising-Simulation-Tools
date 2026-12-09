@@ -71,7 +71,7 @@ class EmailReport:
     findings: list[Finding] = field(default_factory=list)
     iocs: IOCs = field(default_factory=IOCs)
     mitre: list[str] = field(default_factory=list)
-    # Threat-intel call log, for console display only (not in JSON / SIEM output)
+    # Threat-intel call log, for console display only (not in JSON output)
     intel: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -90,21 +90,4 @@ class EmailReport:
             "findings": [f.to_dict() for f in self.findings],
             "iocs": self.iocs.to_dict(),
             "mitre": self.mitre,
-        }
-
-    def siem_line(self) -> dict[str, Any]:
-        return {
-            "tool": self.tool,
-            "module": self.module,
-            "timestamp": self.timestamp,
-            "file": self.file,
-            "subject": self.subject[:120],
-            "sender": self.sender,
-            "sender_domain": self.sender_domain,
-            "sender_ip": self.sender_ip,
-            "auth": self.auth,
-            "score": self.score,
-            "verdict": self.verdict,
-            "mitre": self.mitre,
-            "finding_count": len(self.findings),
         }

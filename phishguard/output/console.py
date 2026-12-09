@@ -10,7 +10,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from ..models import EmailReport, Severity
-from ..utils import defang, defang_ip
+from ..utils import defang, defang_ip, defang_text
 from .labels import severity_fr, verdict_fr
 
 # On Windows the default console codepage (cp1252) cannot encode characters that
@@ -41,7 +41,7 @@ def _findings_table(report) -> Table:
     t.add_column("Pts", justify="right", width=5)
     for f in sorted(report.findings, key=lambda x: x.points, reverse=True):
         style = _SEV_STYLE.get(f.severity, "")
-        t.add_row(f.id, f"[{style}]{severity_fr(f.severity)}[/]", f.title, str(f.points))
+        t.add_row(f.id, f"[{style}]{severity_fr(f.severity)}[/]", escape(defang_text(f.title)), str(f.points))
     return t
 
 
@@ -50,8 +50,8 @@ def render_email(report: EmailReport) -> None:
     auth = report.auth
     console.print(
         Panel(
-            f"[bold]{report.subject or '(sans objet)'}[/]\n"
-            f"Expéditeur : {report.sender}   IP : {defang_ip(report.sender_ip) or 'n/d'}\n"
+            f"[bold]{escape(defang_text(report.subject)) or '(sans objet)'}[/]\n"
+            f"Expéditeur : {escape(defang_text(report.sender))}   IP : {defang_ip(report.sender_ip) or 'n/d'}\n"
             f"Auth : spf={auth.get('spf') or '?'} dkim={auth.get('dkim') or '?'} "
             f"dmarc={auth.get('dmarc') or '?'}\n"
             f"Score : [bold]{report.score}[/]   "
@@ -69,7 +69,7 @@ def render_email(report: EmailReport) -> None:
         ioc_t.add_column("Type", width=8)
         ioc_t.add_column("Valeur")
         for u in iocs.urls:
-            ioc_t.add_row("url", defang(u))
+            ioc_t.add_row("url", escape(defang(u)))
         for ip in iocs.ips:
             ioc_t.add_row("ip", defang_ip(ip))
         for h in iocs.hashes:
@@ -151,19 +151,3 @@ def render_intel(report: EmailReport) -> None:
                     soft_wrap=True,
                 )
     console.print()
-
-
-def render_summary(reports: list[EmailReport]) -> None:
-    t = Table(title="Récapitulatif du lot", expand=True)
-    t.add_column("Fichier")
-    t.add_column("Verdict")
-    t.add_column("Score", justify="right")
-    t.add_column("Expéditeur")
-    for r in reports:
-        vstyle = _VERDICT_STYLE.get(r.verdict, "")
-        t.add_row(r.file, f"[{vstyle}]{verdict_fr(r.verdict)}[/]", str(r.score), r.sender_domain)
-    console.print(t)
-    counts: dict[str, int] = {}
-    for r in reports:
-        counts[r.verdict] = counts.get(r.verdict, 0) + 1
-    console.print("  ".join(f"{verdict_fr(k)}={v}" for k, v in sorted(counts.items())))

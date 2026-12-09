@@ -52,6 +52,23 @@ def defang_ip(ip: str) -> str:
     return ip.replace(".", "[.]") if ip else ip
 
 
+# IOCs embedded in free text (finding titles/details, subject, sender).
+# Already-defanged values ("hxxp[://]", "evil[.]com") no longer match: safe to re-apply.
+_TEXT_URL_RE = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s<>\"']+", re.IGNORECASE)
+_TEXT_IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+# label(s) + alphabetic TLD (>= 2 letters): "x.com", "pаypal.com"; not "v2.0" or "fin."
+_TEXT_HOST_RE = re.compile(r"\b(?:[\w-]+\.)+[^\W\d_]{2,63}\b")
+
+
+def defang_text(text: str) -> str:
+    """Defang only the URLs, IPs and domains inside a sentence; leave the prose intact."""
+    if not text:
+        return text
+    text = _TEXT_URL_RE.sub(lambda m: defang(m.group(0)), text)
+    text = _TEXT_IP_RE.sub(lambda m: defang_ip(m.group(0)), text)
+    return _TEXT_HOST_RE.sub(lambda m: m.group(0).replace(".", "[.]"), text)
+
+
 _LEV_CACHE: dict[tuple[str, str], int] = {}
 
 

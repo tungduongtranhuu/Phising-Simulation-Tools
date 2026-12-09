@@ -8,6 +8,9 @@ from typing import Optional
 import typer
 
 from . import __version__
+from .config import ROOT
+
+_JSON_LOG = ROOT / "logs" / "alerts.json"  # --json: one full JSON report per line
 
 try:
     from dotenv import load_dotenv
@@ -40,18 +43,25 @@ def main(
 @app.command("email")
 def email_cmd(
     target: Path = typer.Argument(..., help="Un fichier .eml, ou un dossier de fichiers .eml"),
-    fmt: str = typer.Option("console", "--format", "-f", help="console | json"),
+    show_console: bool = typer.Option(
+        False, "--console", help="Afficher le rapport en couleurs dans le terminal (par défaut si ni --console ni --json)"
+    ),
+    to_log: bool = typer.Option(
+        False, "--json", help=f"Ajouter le rapport JSON complet (une ligne par e-mail) dans {_JSON_LOG.relative_to(ROOT)}"
+    ),
     output: Optional[Path] = typer.Option(None, "-o", "--output", help="Écrire le JSON dans ce fichier"),
-    siem: bool = typer.Option(False, "--siem", help="Ajouter une ligne d'alerte compacte pour Wazuh"),
     offline: bool = typer.Option(False, "--offline", help="Aucun appel threat intelligence"),
 ):
     """Analyser un fichier .eml (ou un dossier) à la recherche d'indicateurs de phishing."""
     from .email_analysis import analyse_file
     from .intel import build_enricher
-    from .output import console, json_out, siem as siem_out
+    from .output import console, json_out
+
+    if not (show_console or to_log):
+        show_console = True  # no output flag: colour report in the terminal
 
     enrich = build_enricher(offline=offline)
-    if enrich is None and not offline and fmt == "console":
+    if enrich is None and not offline and show_console:
         console.console.print(
             "[dim]Threat intelligence : désactivée (aucune clé API dans .env, "
             "ou module requests absent) -> pas d'appel VirusTotal / AbuseIPDB / URLhaus[/]"
@@ -75,17 +85,18 @@ def email_cmd(
             continue
         reports.append(report)
 
-        if fmt == "console":
+        if show_console:
             console.render_email(report)
-        elif fmt == "json":
-            typer.echo(json_out.to_json(report))
+        if to_log:
+            json_out.append_log(report, _JSON_LOG)
 
-        if siem:
-            siem_out.emit(report)
+    if to_log and reports:
+        console.console.print(f"[green]{len(reports)} rapport(s) ajouté(s) à :[/] {_JSON_LOG}")
 
     if output and reports:
         import json as _json
-        payload = [r.to_dict() for r in reports] if len(reports) > 1 else reports[0].to_dict()
+        dicts = [json_out.defang_report(r.to_dict()) for r in reports]
+        payload = dicts if len(dicts) > 1 else dicts[0]
         output.write_text(_json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         console.console.print(f"[green]Écrit :[/] {output}")
 

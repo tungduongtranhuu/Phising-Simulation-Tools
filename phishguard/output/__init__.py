@@ -1,1 +1,1 @@
-"""Output renderers: console, JSON, HTML, SIEM."""
+"""Output renderers: console, JSON."""

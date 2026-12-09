@@ -30,8 +30,8 @@ puis attribue un score au message et le relie à MITRE ATT&CK.
    (VirusTotal / AbuseIPDB / URLhaus)
                   ▼
       Score ▸ verdict ▸ MITRE ATT&CK
-        ┌─────────┼──────────────┐
-     Terminal     JSON      alerts.json ─▶ Wazuh
+            ┌─────┴─────┐
+       Terminal   logs/alerts.json
 ```
 
 ## Installation
@@ -60,9 +60,9 @@ entre guillemets s'il contient des espaces.
 
 | Option | Valeur | Par défaut | Effet |
 |---|---|---|---|
-| `-f`, `--format` | `console` ou `json` | `console` | `console` : rapport coloré dans le terminal. `json` : rapport JSON affiché dans le terminal. |
+| `--console` | — | activé si ni `--console` ni `--json` | Affiche le rapport en couleurs dans le terminal (tableaux des constats, IOC, threat intelligence). |
+| `--json` | — | désactivé | Ajoute le rapport **complet** en JSON dans `logs/alerts.json` (une ligne par e-mail, à la suite des précédentes). Sans `--console`, rien d'autre n'est affiché que le chemin du fichier. |
 | `-o`, `--output` | un fichier | — | Écrit aussi le rapport JSON dans ce fichier (un objet pour un e-mail, une liste pour un dossier). |
-| `--siem` | — | désactivé | Ajoute une ligne JSON compacte par e-mail dans `alerts.json` pour Wazuh (voir [SIEM](#siem-wazuh)). |
 | `--offline` | — | désactivé | Aucun appel threat intelligence (VirusTotal, AbuseIPDB, URLhaus, voir [Threat intelligence](#threat-intelligence)) ; toutes les autres règles tournent. |
 | `--version` | — | — | Affiche la version et quitte (à placer avant `email`). |
 | `--help` | — | — | Affiche l'aide (`python -m phishguard email --help` pour les options ci-dessus). |
@@ -74,10 +74,10 @@ Exemples :
 | Analyser un e-mail | `python -m phishguard email suspect.eml` |
 | Analyser sans Internet / sans clé d'API | `python -m phishguard email suspect.eml --offline` |
 | Analyser tout un dossier | `python -m phishguard email emails/` |
-| Obtenir le JSON à l'écran | `python -m phishguard email suspect.eml -f json` |
+| Enregistrer le résultat dans `logs/alerts.json` | `python -m phishguard email suspect.eml --json` |
+| Afficher **et** enregistrer dans `logs/alerts.json` | `python -m phishguard email suspect.eml --console --json` |
 | Enregistrer le JSON dans un fichier | `python -m phishguard email suspect.eml -o rapport.json` |
-| Envoyer l'alerte vers Wazuh | `python -m phishguard email suspect.eml --siem` |
-| Tout combiner | `python -m phishguard email emails/ --offline -o rapport.json --siem` |
+| Tout combiner | `python -m phishguard email emails/ --offline --console --json -o rapport.json` |
 | Voir la version | `python -m phishguard --version` |
 
 Les options se combinent librement et peuvent être placées avant ou après `<CIBLE>`.
@@ -98,7 +98,7 @@ les clés dans `.env.example`) :
 Les points se règlent dans `config/scoring.yaml` (`vt_detected`, `abuseipdb_high`,
 `urlhaus_listed`).
 
-**Ce qui s'affiche.** En mode `console`, une section *Threat intelligence* est ajoutée
+**Ce qui s'affiche.** Avec `--console` (ou sans option de sortie), une section *Threat intelligence* est ajoutée
 à la fin de chaque rapport, **même quand rien n'est détecté**, pour montrer ce qui a
 été vérifié :
 
@@ -127,8 +127,16 @@ hxxps[://]exemple[.]run[.]app/...  cache (< 24 h, pas d'appel)  non listée
 
 Si aucune clé n'est renseignée, une seule ligne l'indique en haut du rapport. Avec
 `--offline`, la section n'apparaît pas. En cas d'erreur, l'analyse ne s'arrête jamais :
-le service est simplement ignoré. La section est réservée à la console : la sortie JSON
-et les alertes Wazuh ne contiennent que les constats (`VT`, `ABUSEIPDB`, `URLHAUS`).
+le service est simplement ignoré. Avec `--json`, ce même journal d'appels est enregistré
+dans le champ `intel` de chaque ligne de `logs/alerts.json` ; le fichier de `-o` ne
+contient que les constats (`VT`, `ABUSEIPDB`, `URLHAUS`).
+
+**Format de `logs/alerts.json`.** Une ligne JSON par e-mail analysé (format NDJSON) ;
+chaque exécution ajoute ses lignes à la fin du fichier. Chaque ligne contient tout le
+rapport : fichier, objet, expéditeur, IP, SPF/DKIM/DMARC, score, verdict, constats
+(titre, détail, recommandation, points), IOC, techniques MITRE et le champ `intel`.
+Tous les IOC y sont neutralisés (`hxxp`, `[.]`). Pour repartir d'un fichier vide :
+`rm logs/alerts.json`.
 
 **Cache.** Chaque réponse valide (y compris « rien trouvé ») est gardée 24 h dans
 `.cache/intel.sqlite`, pour ne pas épuiser les quotas gratuits : relancer l'analyse du
@@ -159,14 +167,6 @@ Les pondérations, mots-clés, marques et listes d'URL suspectes se trouvent dan
 
 `T1566.001` Spearphishing Attachment · `T1566.002` Spearphishing Link ·
 `T1583.001` Acquire Infrastructure: Domains.
-
-## SIEM (Wazuh)
-
-`--siem` ajoute une ligne JSON compacte par résultat dans `alerts.json`
-(`/var/log/phishguard/alerts.json` sous Linux ; `logs/alerts.json` en dev sous Windows).
-Branchez-le avec les fichiers de [`wazuh/`](wazuh/) : ajoutez `ossec_localfile.xml` au
-`ossec.conf` de l'agent et `local_rules.xml` au manager, puis validez avec
-`wazuh-logtest`.
 
 ## Évaluation (suivi des faux positifs)
 
