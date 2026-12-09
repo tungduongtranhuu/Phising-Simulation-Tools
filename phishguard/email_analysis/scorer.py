@@ -32,8 +32,6 @@ def _weight_key(f: Finding) -> str | None:
         return "url_ip_or_shortener"
     if fid in ("B20", "B21", "B19"):
         return "dangerous_attachment"
-    if fid == "B22" and f.severity == Severity.HIGH:  # auto-run / suspicious-call macro
-        return "office_macro_autorun"
     if fid == "VT":
         return "vt_detected"
     if fid == "ABUSE":
@@ -49,7 +47,7 @@ def _weight_key(f: Finding) -> str | None:
 
 # finding id -> MITRE technique
 _MITRE = {
-    "B20": "T1566.001", "B21": "T1566.001", "B19": "T1566.001", "B22": "T1566.001",
+    "B20": "T1566.001", "B21": "T1566.001", "B19": "T1566.001",
     "B12": "T1566.002", "B13": "T1566.002",
     "B9": "T1583.001", "B10": "T1583.001",
 }

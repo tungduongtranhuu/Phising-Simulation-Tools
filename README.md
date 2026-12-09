@@ -38,13 +38,13 @@ puis attribue un score au message et le relie à MITRE ATT&CK.
 
 ```bash
 python -m pip install -r requirements.txt       # fonctionnalités de base
-# bibliothèques optionnelles d'inspection approfondie (vérif. DKIM, type de fichier, macros) :
+# bibliothèques optionnelles d'inspection approfondie (vérif. DKIM, type de fichier) :
 python -m pip install -e ".[full]"
 cp .env.example .env                             # ajouter des clés d'API gratuites (optionnel)
 ```
 
 Les fonctionnalités de base marchent sans clé d'API et avec `--offline`. Les
-bibliothèques optionnelles (`dkimpy`, `python-magic`, `oletools`)
+bibliothèques optionnelles (`dkimpy`, `python-magic`)
 activent des contrôles supplémentaires ; en leur absence, ces contrôles sont
 ignorés, pas mis en échec.
 
@@ -65,7 +65,7 @@ Résultats d'authentification · re-vérification DKIM · From/Reply-To/Return-P
 usurpation du nom affiché · chaîne `Received` / IP d'origine · Message-ID ·
 typosquatting · punycode · texte du lien vs href ·
 URL raccourcies · hash des pièces jointes · type réel du fichier · extensions
-dangereuses et doubles · macros Office · archives protégées par mot de passe ·
+dangereuses et doubles ·
 mots-clés d'urgence / financiers / de politesse générique.
 
 ## Score

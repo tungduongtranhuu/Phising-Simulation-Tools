@@ -42,7 +42,7 @@ def analyse_file(
     report.findings += url_findings
 
     # Attachments
-    att_findings, hashes = attachments.analyse(parsed.attachments, parsed.text)
+    att_findings, hashes = attachments.analyse(parsed.attachments)
     report.findings += att_findings
 
     # Content keywords

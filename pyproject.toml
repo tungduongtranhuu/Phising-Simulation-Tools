@@ -30,7 +30,6 @@ full = [
     "dkimpy>=1.1",
     "python-magic-bin>=0.4; sys_platform == 'win32'",
     "python-magic>=0.4; sys_platform != 'win32'",
-    "oletools>=0.60",
 ]
 dev = ["pytest>=8.0", "ruff>=0.4", "black>=24.0"]
 
