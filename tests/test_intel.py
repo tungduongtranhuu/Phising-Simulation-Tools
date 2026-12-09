@@ -1,10 +1,4 @@
-"""Test the 3 API keys (VirusTotal, AbuseIPDB, URLhaus) directly on an .eml file.
-
-For each IOC of the e-mail (attachment hashes, sending IP, URLs), the script calls
-the API and prints the HTTP status, so you can see whether the key is accepted.
-No cache: every call really goes to the server.
-
-Usage :
+"""
     python3 tests/test_intel.py "samples test/phishing/sample-1000.eml"
 """
 

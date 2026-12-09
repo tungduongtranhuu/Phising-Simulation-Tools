@@ -1,12 +1,4 @@
-"""Step-by-step inspection of urls.py on a real e-mail.
-
-Prints what EACH function of urls.py (_cfg, _find_urls, _shown_domain,
-_brand_in_subdomain, extract, analyse) produces for an .eml file, so you can check
-by eye what is extracted and why a rule fires or not.
-
-This is not an automated test (no asserts).
-
-Usage:
+"""
     python3 tests/test_urls.py                         # default e-mail
     python3 tests/test_urls.py "samples test/x.eml"    # another e-mail
     python3 tests/test_urls.py x.eml --full            # untruncated URLs

@@ -1,9 +1,4 @@
-"""Check attachments.py (B19, B20, B21 + SHA256) on real .eml files.
-
-For each attachment, the expected rules are recomputed here step by step and
-compared with what attachments.analyse() returns. Prints OK/FAIL per attachment
-and exits with 1 if anything differs.
-
+"""
     python3 tests/test_attachments.py "samples test/phishing/invoice_double_ext.eml"
     python3 tests/test_attachments.py a.eml b.eml ...
 """
