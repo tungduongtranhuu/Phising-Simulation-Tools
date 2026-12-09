@@ -33,6 +33,8 @@ puis attribue un score au message et le relie à MITRE ATT&CK.
             ┌─────┴─────┐
        Terminal   logs/alerts.json
 ```
+Détails des modules, des règles de détection (B1–B26), du score et des sorties :
+voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Installation
 
@@ -64,7 +66,6 @@ entre guillemets s'il contient des espaces.
 | `--json` | — | désactivé | Ajoute le rapport **complet** en JSON dans `logs/alerts.json` (une ligne par e-mail, à la suite des précédentes). Sans `--console`, rien d'autre n'est affiché que le chemin du fichier. |
 | `-o`, `--output` | un fichier | — | Écrit aussi le rapport JSON dans ce fichier (un objet pour un e-mail, une liste pour un dossier). |
 | `--offline` | — | désactivé | Aucun appel threat intelligence (VirusTotal, AbuseIPDB, URLhaus, voir [Threat intelligence](#threat-intelligence)) ; toutes les autres règles tournent. |
-| `--version` | — | — | Affiche la version et quitte (à placer avant `email`). |
 | `--help` | — | — | Affiche l'aide (`python -m phishguard email --help` pour les options ci-dessus). |
 
 Exemples :
@@ -78,7 +79,6 @@ Exemples :
 | Afficher **et** enregistrer dans `logs/alerts.json` | `python -m phishguard email suspect.eml --console --json` |
 | Enregistrer le JSON dans un fichier | `python -m phishguard email suspect.eml -o rapport.json` |
 | Tout combiner | `python -m phishguard email emails/ --offline --console --json -o rapport.json` |
-| Voir la version | `python -m phishguard --version` |
 
 Les options se combinent librement et peuvent être placées avant ou après `<CIBLE>`.
 Après `pip install -e .`, la commande plus courte `phishguard email ...` fonctionne aussi.
