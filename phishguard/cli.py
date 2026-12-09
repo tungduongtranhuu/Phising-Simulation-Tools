@@ -42,17 +42,20 @@ def email_cmd(
     target: Path = typer.Argument(..., help="Un fichier .eml, ou un dossier de fichiers .eml"),
     fmt: str = typer.Option("console", "--format", "-f", help="console | json"),
     output: Optional[Path] = typer.Option(None, "-o", "--output", help="Écrire le JSON dans ce fichier"),
-    html: Optional[Path] = typer.Option(None, "--html", help="Générer un rapport HTML (fichier unique)"),
     siem: bool = typer.Option(False, "--siem", help="Ajouter une ligne d'alerte compacte pour Wazuh"),
     offline: bool = typer.Option(False, "--offline", help="Aucun appel threat intelligence"),
-    summary: bool = typer.Option(False, "--summary", help="Mode lot : afficher un tableau récapitulatif"),
 ):
     """Analyser un fichier .eml (ou un dossier) à la recherche d'indicateurs de phishing."""
     from .email_analysis import analyse_file
     from .intel import build_enricher
-    from .output import console, html_report, json_out, siem as siem_out
+    from .output import console, json_out, siem as siem_out
 
     enrich = build_enricher(offline=offline)
+    if enrich is None and not offline and fmt == "console":
+        console.console.print(
+            "[dim]Threat intelligence : désactivée (aucune clé API dans .env, "
+            "ou module requests absent) -> pas d'appel VirusTotal / AbuseIPDB / URLhaus[/]"
+        )
 
     files: list[Path]
     if target.is_dir():
@@ -72,26 +75,19 @@ def email_cmd(
             continue
         reports.append(report)
 
-        if not summary and fmt == "console":
+        if fmt == "console":
             console.render_email(report)
-        elif not summary and fmt == "json":
+        elif fmt == "json":
             typer.echo(json_out.to_json(report))
 
         if siem:
             siem_out.emit(report)
-
-    if summary:
-        console.render_summary(reports)
 
     if output and reports:
         import json as _json
         payload = [r.to_dict() for r in reports] if len(reports) > 1 else reports[0].to_dict()
         output.write_text(_json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         console.console.print(f"[green]Écrit :[/] {output}")
-
-    if html and reports:
-        html_report.write_html(reports[0], html, kind="email")
-        console.console.print(f"[green]Rapport HTML :[/] {html}")
 
 
 if __name__ == "__main__":

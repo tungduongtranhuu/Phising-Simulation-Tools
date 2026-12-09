@@ -1,0 +1,92 @@
+{
+  "tool": "phishguard",
+  "module": "email",
+  "timestamp": "2026-12-09T19:41:20+01:00",
+  "file": "sample-1000.eml",
+  "subject": "Comunicado Urgente: Infração não contestada vinculada à sua CNH. Processo: 808210547",
+  "sender": "detran@sistemadeinfracao373552",
+  "sender_domain": "sistemadeinfracao373552",
+  "sender_ip": "45.32.75.31",
+  "auth": {
+    "spf": "none",
+    "dkim": "none",
+    "dmarc": "none"
+  },
+  "score": 66,
+  "verdict": "phishing",
+  "findings": [
+    {
+      "id": "B1",
+      "title": "SPF none",
+      "severity": "info",
+      "points": 0,
+      "detail": "Authentication-Results indique spf=none.",
+      "recommendation": "Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur."
+    },
+    {
+      "id": "B1",
+      "title": "DKIM none",
+      "severity": "info",
+      "points": 0,
+      "detail": "Authentication-Results indique dkim=none.",
+      "recommendation": "Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur."
+    },
+    {
+      "id": "B1",
+      "title": "DMARC none",
+      "severity": "low",
+      "points": 6,
+      "detail": "Authentication-Results indique dmarc=none.",
+      "recommendation": "Traiter avec méfiance un e-mail non authentifié ; vérifier l'expéditeur."
+    },
+    {
+      "id": "B2",
+      "title": "Aucune authentification (SPF, DKIM et DMARC absents)",
+      "severity": "high",
+      "points": 25,
+      "detail": "spf=none dkim=none dmarc=none — le domaine expéditeur n'est authentifié par aucun mécanisme.",
+      "recommendation": "Un expéditeur légitime (banque, marque, administration) signe toujours ses e-mails ; traiter comme suspect."
+    },
+    {
+      "id": "B11",
+      "title": "Lien hébergé sur une plateforme gratuite (run.app)",
+      "severity": "medium",
+      "points": 10,
+      "detail": "https://www.hotmail.com-pt-br784044166contapremium@dete1-489991573399.southamerica-east1.run.app",
+      "recommendation": "Plateforme gratuite très utilisée pour héberger des pages de phishing."
+    },
+    {
+      "id": "B12",
+      "title": "L'URL contient '@' : la vraie destination est masquée",
+      "severity": "high",
+      "points": 20,
+      "detail": "https://www.hotmail.com-pt-br784044166contapremium@dete1-489991573399.southamerica-east1.run.app ouvre en réalité dete1-489991573399.southamerica-east1.run.app.",
+      "recommendation": "Tout ce qui précède '@' est ignoré par le navigateur."
+    },
+    {
+      "id": "B24",
+      "title": "Langage de pression / d'urgence",
+      "severity": "low",
+      "points": 5,
+      "detail": "Correspondances : urgent",
+      "recommendation": "Indicateur d'ingénierie sociale ; à pondérer avec les constats techniques."
+    }
+  ],
+  "iocs": {
+    "urls": [
+      "https://www.hotmail.com-pt-br784044166contapremium@dete1-489991573399.southamerica-east1.run.app"
+    ],
+    "ips": [
+      "45.32.75.31"
+    ],
+    "domains": [
+      "run.app"
+    ],
+    "hashes": []
+  },
+  "mitre": [
+    "T1566.002",
+    "T1583.006",
+    "T1684.002"
+  ]
+}

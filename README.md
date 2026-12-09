@@ -30,8 +30,8 @@ puis attribue un score au message et le relie à MITRE ATT&CK.
    (VirusTotal / AbuseIPDB / URLhaus)
                   ▼
       Score ▸ verdict ▸ MITRE ATT&CK
-   ┌─────────┬──────────┬───────────┬──────────────┐
-   Terminal  JSON       HTML        alerts.json ─▶ Wazuh
+        ┌─────────┼──────────────┐
+     Terminal     JSON      alerts.json ─▶ Wazuh
 ```
 
 ## Installation
@@ -48,14 +48,96 @@ Toutes les règles marchent sans clé d'API et avec `--offline`. Sous Linux,
 
 ## Utilisation
 
+Forme générale :
+
 ```bash
-python -m phishguard email samples/phishing/paypal_lookalike.eml
-python -m phishguard email samples/phishing/paypal_lookalike.eml --html report.html --siem
-python -m phishguard email samples/ --summary   # traiter un dossier en lot
-python -m phishguard email sample.eml --offline # aucun appel threat intelligence
+python -m phishguard email <CIBLE> [OPTIONS]
 ```
 
-(Après `pip install -e .`, la commande plus courte `phishguard ...` fonctionne aussi.)
+`<CIBLE>` (obligatoire) : un fichier `.eml`, ou un dossier — tous les `.eml` qu'il
+contient, sous-dossiers compris, sont analysés l'un après l'autre. Mettez le chemin
+entre guillemets s'il contient des espaces.
+
+| Option | Valeur | Par défaut | Effet |
+|---|---|---|---|
+| `-f`, `--format` | `console` ou `json` | `console` | `console` : rapport coloré dans le terminal. `json` : rapport JSON affiché dans le terminal. |
+| `-o`, `--output` | un fichier | — | Écrit aussi le rapport JSON dans ce fichier (un objet pour un e-mail, une liste pour un dossier). |
+| `--siem` | — | désactivé | Ajoute une ligne JSON compacte par e-mail dans `alerts.json` pour Wazuh (voir [SIEM](#siem-wazuh)). |
+| `--offline` | — | désactivé | Aucun appel threat intelligence (VirusTotal, AbuseIPDB, URLhaus, voir [Threat intelligence](#threat-intelligence)) ; toutes les autres règles tournent. |
+| `--version` | — | — | Affiche la version et quitte (à placer avant `email`). |
+| `--help` | — | — | Affiche l'aide (`python -m phishguard email --help` pour les options ci-dessus). |
+
+Exemples :
+
+| Besoin | Commande |
+|---|---|
+| Analyser un e-mail | `python -m phishguard email suspect.eml` |
+| Analyser sans Internet / sans clé d'API | `python -m phishguard email suspect.eml --offline` |
+| Analyser tout un dossier | `python -m phishguard email emails/` |
+| Obtenir le JSON à l'écran | `python -m phishguard email suspect.eml -f json` |
+| Enregistrer le JSON dans un fichier | `python -m phishguard email suspect.eml -o rapport.json` |
+| Envoyer l'alerte vers Wazuh | `python -m phishguard email suspect.eml --siem` |
+| Tout combiner | `python -m phishguard email emails/ --offline -o rapport.json --siem` |
+| Voir la version | `python -m phishguard --version` |
+
+Les options se combinent librement et peuvent être placées avant ou après `<CIBLE>`.
+Après `pip install -e .`, la commande plus courte `phishguard email ...` fonctionne aussi.
+
+## Threat intelligence
+
+Sans `--offline`, PhishGuard interroge trois services gratuits pour les IOC de l'e-mail.
+Chaque service ne tourne que si sa clé est renseignée dans `.env` (liens pour obtenir
+les clés dans `.env.example`) :
+
+| Service | Clé dans `.env` | Ce qui est envoyé | Constat si… | Points |
+|---|---|---|---|---|
+| VirusTotal | `VT_API_KEY` | le **hash** SHA-256 de chaque pièce jointe (jamais le fichier) | ≥ 3 moteurs le signalent → `VT` | 40 |
+| AbuseIPDB | `ABUSEIPDB_API_KEY` | l'IP expéditrice | score de confiance > 50 → `ABUSEIPDB` | 15 |
+| URLhaus | `URLHAUS_KEY` | les URL (10 max par e-mail) | URL répertoriée comme malware → `URLHAUS` | 40 |
+
+Les points se règlent dans `config/scoring.yaml` (`vt_detected`, `abuseipdb_high`,
+`urlhaus_listed`).
+
+**Ce qui s'affiche.** En mode `console`, une section *Threat intelligence* est ajoutée
+à la fin de chaque rapport, **même quand rien n'est détecté**, pour montrer ce qui a
+été vérifié :
+
+```
+=== VirusTotal (hash) ===
+aucune pièce jointe -> pas d'appel
+
+=== AbuseIPDB (IP) ===
+45[.]32[.]75[.]31  HTTP 200 OK (clé acceptée)  score=0 pays=US isp=Vultr Holdings, LLC
+   quota restant : 996/1000
+
+=== URLhaus (URL) ===
+hxxps[://]exemple[.]run[.]app/...  cache (< 24 h, pas d'appel)  non listée
+```
+
+| Message | Signification |
+|---|---|
+| `HTTP 200 OK (clé acceptée)` | L'API a été appelée ; le résultat suit. |
+| `HTTP 404 … inconnu de la base` | VirusTotal ne connaît pas ce hash (résultat normal, pas une erreur). |
+| `HTTP 401 CLÉ REFUSÉE` | Clé absente, fausse ou expirée : vérifier `.env`. |
+| `HTTP 429 QUOTA DÉPASSÉ` | Limite gratuite atteinte (VirusTotal : 4 requêtes/min, 500/jour). |
+| `cache (< 24 h, pas d'appel)` | Résultat d'un **vrai appel API** fait il y a moins de 24 h, réutilisé sans nouvel appel. |
+| `pas de clé … -> pas d'appel` | La clé de ce service est vide dans `.env`. |
+| `aucune pièce jointe / IP / URL -> pas d'appel` | Rien à vérifier pour ce service dans cet e-mail. |
+| `erreur réseau` | Pas de connexion, proxy, DNS… L'analyse continue sans ce service. |
+
+Si aucune clé n'est renseignée, une seule ligne l'indique en haut du rapport. Avec
+`--offline`, la section n'apparaît pas. En cas d'erreur, l'analyse ne s'arrête jamais :
+le service est simplement ignoré. La section est réservée à la console : la sortie JSON
+et les alertes Wazuh ne contiennent que les constats (`VT`, `ABUSEIPDB`, `URLHAUS`).
+
+**Cache.** Chaque réponse valide (y compris « rien trouvé ») est gardée 24 h dans
+`.cache/intel.sqlite`, pour ne pas épuiser les quotas gratuits : relancer l'analyse du
+même e-mail affiche donc `cache` au lieu de `HTTP 200`. Les erreurs (401, 429, réseau)
+ne sont jamais mises en cache. Pour forcer de nouveaux appels, supprimez le cache :
+
+```bash
+rm .cache/intel.sqlite          # Windows : del .cache\intel.sqlite
+```
 
 ## Contrôles
 
@@ -117,6 +199,3 @@ python -m pytest -q
 Ingestion IMAP d'une boîte de signalement · détection de QR codes (quishing) ·
 petite interface FastAPI · export STIX/MISP · règles Sigma.
 
-## Licence
-
-MIT

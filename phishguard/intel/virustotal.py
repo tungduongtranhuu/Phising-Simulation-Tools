@@ -7,7 +7,13 @@ import requests
 _BASE = "https://www.virustotal.com/api/v3"
 
 
-def lookup_hash(sha256: str, api_key: str) -> dict | None:
+def lookup_hash(sha256: str, api_key: str, cache) -> dict:
+    """Return the verdict dict. Display-only keys (never cached): ``cached``,
+    ``http`` (status code) and ``error`` (call failed, no verdict)."""
+    key = f"vt:hash:{sha256}"
+    cached = cache.get(key)
+    if cached is not None:
+        return {**cached, "cached": True}
     try:
         r = requests.get(
             f"{_BASE}/files/{sha256}",
@@ -23,7 +29,8 @@ def lookup_hash(sha256: str, api_key: str) -> dict | None:
                 "suspicious": int(stats.get("suspicious", 0)),
             }
         else:
-            return None
-    except Exception:
-        return None
-    return result
+            return {"http": r.status_code, "error": True}
+    except Exception as exc:
+        return {"error": True, "exc": type(exc).__name__}
+    cache.set(key, result)
+    return {**result, "http": r.status_code}

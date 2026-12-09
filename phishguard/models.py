@@ -71,6 +71,8 @@ class EmailReport:
     findings: list[Finding] = field(default_factory=list)
     iocs: IOCs = field(default_factory=IOCs)
     mitre: list[str] = field(default_factory=list)
+    # Threat-intel call log, for console display only (not in JSON / SIEM output)
+    intel: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {

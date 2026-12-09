@@ -24,8 +24,9 @@ email:
     url_shortener: 10
     abusable_hosting: 10      # B11 — run.app, pages.dev, github.io…
     dangerous_attachment: 30  # dangerous / double extension
-    vt_detected: 40           # >= 3 engines
-    abuseipdb_high: 15        # sender IP confidence score > 50
+    vt_detected: 40           # VirusTotal: attachment hash flagged by >= 3 engines
+    abuseipdb_high: 15        # AbuseIPDB: sender IP confidence score > 50
+    urlhaus_listed: 40        # URLhaus: URL known for malware distribution
     pressure_keywords: 5      # per group, capped
     financial_keywords: 5
     generic_greeting: 5

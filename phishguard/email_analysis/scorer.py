@@ -34,10 +34,13 @@ def _weight_key(f: Finding) -> str | None:
         return "url_shortener"
     if fid in ("B20", "B21", "B19"):
         return "dangerous_attachment"
+    # Threat-intel enrichment: one id and one weight per service
     if fid == "VT":
         return "vt_detected"
-    if fid == "ABUSE":
+    if fid == "ABUSEIPDB":
         return "abuseipdb_high"
+    if fid == "URLHAUS":
+        return "urlhaus_listed"
     if fid == "B24":
         return "pressure_keywords"
     if fid == "B25":
@@ -61,7 +64,7 @@ _MITRE = {
     "B19": ("T1036.008", "T1566.001"),          # Masquerade File Type + Attachment
     "B20": ("T1566.001", "T1204.002"),          # Attachment + User Execution: Malicious File
     "B21": ("T1036.007", "T1566.001"),          # Double File Extension + Attachment
-    # B5, B24-B26, VT, ABUSE: no technique (IOC / too weak / enrichment)
+    # B5, B24-B26, VT, ABUSEIPDB, URLHAUS: no technique (IOC / too weak / enrichment)
 }
 
 

@@ -57,10 +57,10 @@ def analyse_file(
         hashes=hashes,
     )
 
-    # Threat-intel enrichment (optional, networked)
+    # Threat-intel enrichment (optional, networked, cached)
     if enrich is not None and allow_network:
         try:
-            report.findings += enrich(report.iocs)
+            report.findings += enrich(report.iocs, report.intel)
         except Exception:
             pass
 
