@@ -1,30 +1,4 @@
-# TLD fréquemment abusés pour le phishing / la diffusion de malware.
-risky_tlds:
-  - zip
-  - mov
-  - top
-  - xyz
-  - click
-  - link
-  - gq
-  - cf
-  - ml
-  - ga
-  - tk
-  - work
-  - rest
-  - fit
-  - country
-  - kim
-  - loan
-  - download
-  - review
-  - stream
-  - cam
-  - monster
-  - quest
-
-# Raccourcisseurs d'URL (ils masquent la vraie destination).
+# URL shorteners (they hide the real destination).
 shorteners:
   - bit.ly
   - tinyurl.com
@@ -39,7 +13,35 @@ shorteners:
   - rebrand.ly
   - t.ly
 
-# Extensions de pièces jointes dangereuses.
+# Real TLDs that are also common file extensions: link text such as
+# "Rapport.zip" is not a shown domain (unless it starts with http(s):// or www.).
+file_like_tlds: [zip, bz, mov, download, md, ps, py, sh, rs, cc, mm, ml, pm, sc, tf, so]
+# Free hosting platforms often abused to host phishing pages
+# (matched against the link's registered domain: xxx.run.app -> run.app).
+abusable_hosting:
+  - run.app
+  - web.app
+  - firebaseapp.com
+  - pages.dev
+  - workers.dev
+  - r2.dev
+  - netlify.app
+  - vercel.app
+  - github.io
+  - glitch.me
+  - herokuapp.com
+  - onrender.com
+  - blogspot.com
+  - weebly.com
+  - wixsite.com
+  - 000webhostapp.com
+  - ngrok.io
+  - ngrok-free.app
+  - trycloudflare.com
+  - ipfs.io
+  - amazonaws.com        # S3 buckets
+  
+# Dangerous attachment extensions.
 dangerous_extensions:
   - exe
   - scr
@@ -63,18 +65,3 @@ dangerous_extensions:
   - reg
   - html
   - htm
-
-# Mots-clés de connexion / collecte d'identifiants dans les chemins d'URL.
-login_keywords:
-  - login
-  - signin
-  - verify
-  - secure
-  - account
-  - update
-  - confirm
-  - webscr
-  - password
-  - banking
-  - authenticate
-  - validation

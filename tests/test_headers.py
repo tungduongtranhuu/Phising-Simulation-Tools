@@ -4,7 +4,7 @@ from phishguard.email_analysis.parser import parse_file
 from phishguard.email_analysis import headers
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples test"
-INVOICE = SAMPLES / "real email" / "restaurant-insa.eml"
+INVOICE = SAMPLES / "legit-real" / "restaurant-insa.eml"
 
 
 

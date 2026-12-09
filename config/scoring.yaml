@@ -1,10 +1,10 @@
-# Pondérations du score de risque. À ajuster sans toucher au code.
+# Risk score weights. Tune them here without touching the code.
 
-# ── Analyse d'e-mail (les points S'ADDITIONNENT ; plus haut = plus dangereux) ──
+# ── E-mail analysis (points ADD UP; higher = more dangerous) ──
 email:
   verdict_thresholds:
-    suspicious: 30   # score >= seuil -> "suspicious" (suspect)
-    phishing: 60     # score >= seuil -> "phishing"
+    suspicious: 30   # score >= threshold -> "suspicious"
+    phishing: 60     # score >= threshold -> "phishing"
   auth_severity_factor:
     critical: 1.5
     high: 1.0
@@ -15,18 +15,19 @@ email:
     dmarc: 25
     spf: 15
     dkim: 10
-    no_auth: 25 # spf, dkim et dmarc tous none/absents (B2)
+    no_auth: 25 # spf, dkim and dmarc all none/missing (B2)
     replyto_differs: 15
     display_name_spoof: 20
     lookalike_domain: 30      # typosquatting / punycode
     link_text_mismatch: 20
     url_ip_or_shortener: 10
-    dangerous_attachment: 30  # extension dangereuse / double
+    abusable_hosting: 10      # B11 — run.app, pages.dev, github.io…
+    dangerous_attachment: 30  # dangerous / double extension
     office_macro_autorun: 30
-    vt_detected: 40           # >= 3 moteurs
-    abuseipdb_high: 15        # score de confiance de l'IP expéditrice > 50
-    pressure_keywords: 5      # par groupe, plafonné
+    vt_detected: 40           # >= 3 engines
+    abuseipdb_high: 15        # sender IP confidence score > 50
+    pressure_keywords: 5      # per group, capped
     financial_keywords: 5
     generic_greeting: 5
-    keyword_cap: 15           # total max des groupes de mots-clés
+    keyword_cap: 15           # max total of the keyword groups
 

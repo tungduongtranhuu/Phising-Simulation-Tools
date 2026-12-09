@@ -64,8 +64,7 @@ python -m phishguard email sample.eml --offline # aucun appel threat intelligenc
 Résultats d'authentification · re-vérification DKIM · From/Reply-To/Return-Path ·
 usurpation du nom affiché · chaîne `Received` / IP d'origine · Message-ID ·
 typosquatting · punycode · texte du lien vs href ·
-URL à IP brute / raccourcies · TLD à risque · mots-clés d'identifiants ·
-formulaires HTML · hash des pièces jointes · type réel du fichier · extensions
+URL raccourcies · hash des pièces jointes · type réel du fichier · extensions
 dangereuses et doubles · macros Office · archives protégées par mot de passe ·
 mots-clés d'urgence / financiers / de politesse générique.
 
@@ -73,7 +72,7 @@ mots-clés d'urgence / financiers / de politesse générique.
 
 Les constats s'additionnent. `0–29 sain`, `30–59 suspect`, `≥60 phishing`.
 
-Les pondérations, mots-clés, marques et TLD à risque se trouvent dans
+Les pondérations, mots-clés, marques et listes d'URL suspectes se trouvent dans
 `config/*.yaml` — ajustables sans toucher au code.
 
 ## MITRE ATT&CK

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urlparse
 
 
 try:
@@ -19,7 +20,9 @@ def registered_domain(host_or_email: str) -> str:
     if not host_or_email:
         return ""
     host = host_or_email.strip().strip(".").lower()
-    if "@" in host:
+    if "://" in host:
+        host = urlparse(host).hostname or ""
+    elif "@" in host:
         host = host.rsplit("@", 1)[-1]
     # strip scheme / path / port if a URL slipped in
     host = re.sub(r"^[a-z]+://", "", host).split("/")[0].split(":")[0]

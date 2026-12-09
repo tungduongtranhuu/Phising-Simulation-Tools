@@ -24,9 +24,11 @@ def _weight_key(f: Finding) -> str | None:
         return "display_name_spoof"
     if fid in ("B9", "B10"):
         return "lookalike_domain"
+    if fid == "B11":
+        return "abusable_hosting"
     if fid == "B12":
         return "link_text_mismatch"
-    if fid in ("B13", "B14"):
+    if fid == "B13":
         return "url_ip_or_shortener"
     if fid in ("B20", "B21", "B19"):
         return "dangerous_attachment"
@@ -48,8 +50,7 @@ def _weight_key(f: Finding) -> str | None:
 # finding id -> MITRE technique
 _MITRE = {
     "B20": "T1566.001", "B21": "T1566.001", "B19": "T1566.001", "B22": "T1566.001",
-    "B12": "T1566.002", "B13": "T1566.002", "B14": "T1566.002",
-    "B16": "T1566.002", "B17": "T1566.002",
+    "B12": "T1566.002", "B13": "T1566.002",
     "B9": "T1583.001", "B10": "T1583.001",
 }
 
