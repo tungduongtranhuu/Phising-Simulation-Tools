@@ -1,9 +1,5 @@
 # PhishGuard
 
-<p align="center">
-  <img src="assets/logo.png" alt="PhishGuard logo" width="180">
-</p>
-
 **Analyse statique d'e-mails de phishing — un outil CLI défensif (blue team).**
 
 PhishGuard répond à la question qu'un analyste SOC se pose chaque jour : **ce `.eml`
