@@ -14,20 +14,27 @@ try:
 except Exception:  # pragma: no cover
     magic = None
 
-_DOUBLE_EXT_RE = re.compile(
-    r"\.(pdf|docx?|xlsx?|jpe?g|png|txt|zip)\.(exe|scr|js|vbs|bat|cmd|com|pif|lnk|hta)$",
-    re.IGNORECASE,
-)
+# Harmless-looking first extension of a double extension (B21).
+_DECOY_EXTS = r"pdf|docx?|xlsx?|jpe?g|png|txt|zip"
 
 
 def _dangerous_exts() -> set[str]:
-    return set(risky_cfg().get("dangerous_extensions", []))
+    return {str(e).lower() for e in risky_cfg().get("dangerous_extensions", [])}
+
+
+def _double_ext_re(dangerous: set[str]) -> re.Pattern[str] | None:
+    """'Facture.pdf.exe'-style names, built from the same YAML list as B20."""
+    if not dangerous:
+        return None
+    alts = "|".join(re.escape(e) for e in sorted(dangerous))
+    return re.compile(rf"\.({_DECOY_EXTS})\.({alts})$", re.IGNORECASE)
 
 
 def analyse(attachments: list[Attachment]) -> tuple[list[Finding], list[str]]:
     findings: list[Finding] = []
     hashes: list[str] = []
     dangerous = _dangerous_exts()
+    double_ext = _double_ext_re(dangerous)
 
     for att in attachments:
         name = att.filename
@@ -36,6 +43,8 @@ def analyse(attachments: list[Attachment]) -> tuple[list[Finding], list[str]]:
         if sha256:
             hashes.append(sha256)
 
+        # Determine the extension (B20/B21) and check for double extensions (B21).
+        #e.g. "facture.pdf.exe" -> ext="exe", double_ext matches ".pdf.exe"
         ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
 
         # B20 — dangerous extension
@@ -49,7 +58,7 @@ def analyse(attachments: list[Attachment]) -> tuple[list[Finding], list[str]]:
             )
 
         # B21 — double extension
-        if _DOUBLE_EXT_RE.search(name):
+        if double_ext and double_ext.search(name):
             findings.append(
                 Finding(
                     "B21", f"Double extension masquant un exécutable : {name}", Severity.HIGH,
@@ -66,8 +75,10 @@ def analyse(attachments: list[Attachment]) -> tuple[list[Finding], list[str]]:
                 mime = ""
             if mime:
                 exe_like = mime in (
-                    "application/x-dosexec", "application/x-msdownload",
-                    "application/x-executable", "application/x-mach-binary",
+                    "application/x-dosexec", # Windows PE (.exe, .dll)
+                    "application/x-msdownload", # Windows PE
+                    "application/x-executable", # Linux ELF
+                    "application/x-mach-binary", # macOS Mach-O
                 )
                 if exe_like and ext not in ("exe", "dll", "scr", "com"):
                     findings.append(
